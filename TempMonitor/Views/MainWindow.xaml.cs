@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace TempMonitor
+namespace TempMonitor.Views
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
