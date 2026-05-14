@@ -17,9 +17,10 @@ namespace TempMonitor.Data.Configurations
 
             builder.HasKey(x => x.Id);
 
+            builder.Property(x => x.DeviceId).IsRequired();
             builder.Property(x => x.Temperature).IsRequired();
             builder.Property(x => x.Timestamp).IsRequired();
-            builder.Property(x => x.DeviceId).IsRequired();
+
 
             builder.HasOne<Device>(x => x.Device)
                 .WithMany()

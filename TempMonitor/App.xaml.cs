@@ -14,6 +14,7 @@ using System.Windows;
 using TempMonitor.Data;
 using TempMonitor.Services.Implementation;
 using TempMonitor.Services.Interface;
+using TempMonitor.ViewModels;
 using TempMonitor.Views;
 
 namespace TempMonitor
@@ -60,9 +61,12 @@ namespace TempMonitor
             services.AddDbContextFactory<AppDbContext>(options =>
                 options.UseSqlite(GetConnectionString(configuration)));
 
-            services.AddTransient<MainWindow>();
             services.AddTransient<IRepository, Repository>();
             services.AddTransient<IModbusService, ModbusService>();
+            services.AddTransient<DeviceService>();
+
+            services.AddTransient<MainWindow>();
+            services.AddTransient<MainWindowVM>();
         }
         private string GetConnectionString(IConfiguration configuration)
         {

@@ -48,7 +48,6 @@ namespace TempMonitor.Services.Implementation
             SerialPort serialPort = null;
             IModbusMaster master = null;
 
-
             using var scop = BeginDeviceScope(device);
             _logger.LogInformation("开始连接设备");
 

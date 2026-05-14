@@ -11,6 +11,9 @@ using System.Threading.Tasks;
 
 namespace TempMonitor.Data
 {
+    /// <summary>
+    /// 设计时工厂,用于在使用EFCore迁移时使用
+    /// </summary>
     public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
     {
         public AppDbContext CreateDbContext(string[] args)

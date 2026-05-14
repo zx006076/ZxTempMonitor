@@ -22,11 +22,7 @@ namespace TempMonitor.Data.Configurations
             builder.Property(x => x.SlaveId).IsRequired();
             builder.Property(x => x.CreatedTime).IsRequired();
 
-            builder.HasIndex(x => new
-            {
-                x.PortName,
-                x.SlaveId
-            }).IsUnique();
+            builder.HasIndex(x => new { x.PortName, x.SlaveId }).IsUnique();
 
             builder.HasIndex(x => x.IsOnline);
             builder.HasIndex(x => x.CreatedTime);

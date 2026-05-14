@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using Accessibility;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -8,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using TempMonitor.ViewModels;
 
 namespace TempMonitor.Views
 {
@@ -16,9 +18,12 @@ namespace TempMonitor.Views
     /// </summary>
     public partial class MainWindow : Window
     {
-        public MainWindow()
+        private readonly MainWindowVM _mainWindowVM;
+        public MainWindow(MainWindowVM mainWindowVM)
         {
             InitializeComponent();
+            _mainWindowVM = mainWindowVM;
+            DataContext = _mainWindowVM;
         }
     }
 }
