@@ -53,6 +53,45 @@ namespace TempMonitor.Migrations
                     b.ToTable("T_Device", (string)null);
                 });
 
+            modelBuilder.Entity("TempMonitor.Data.Entities.ModbusPoint", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ushort>("Address")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DataType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DeviceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PointName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RegisterType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Unit")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
+
+                    b.HasIndex("DeviceId", "Address")
+                        .IsUnique();
+
+                    b.ToTable("T_ModbusPoint", (string)null);
+                });
+
             modelBuilder.Entity("TempMonitor.Data.Entities.TemperatureRecord", b =>
                 {
                     b.Property<long>("Id")
@@ -77,6 +116,17 @@ namespace TempMonitor.Migrations
                     b.ToTable("T_TemperatureRecord", (string)null);
                 });
 
+            modelBuilder.Entity("TempMonitor.Data.Entities.ModbusPoint", b =>
+                {
+                    b.HasOne("TempMonitor.Data.Entities.Device", "Device")
+                        .WithMany("ModbusPoints")
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+                });
+
             modelBuilder.Entity("TempMonitor.Data.Entities.TemperatureRecord", b =>
                 {
                     b.HasOne("TempMonitor.Data.Entities.Device", "Device")
@@ -86,6 +136,11 @@ namespace TempMonitor.Migrations
                         .IsRequired();
 
                     b.Navigation("Device");
+                });
+
+            modelBuilder.Entity("TempMonitor.Data.Entities.Device", b =>
+                {
+                    b.Navigation("ModbusPoints");
                 });
 #pragma warning restore 612, 618
         }

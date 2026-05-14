@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
+using NModbus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,12 +19,12 @@ namespace TempMonitor.Services.Implementation
         {
             _dbContextFactory = dbContextFactory;
         }
-        public async Task<Device?> GetDeviceByIdAsync(int id, CancellationToken cancellationToken = default)
+        public async Task<Device?> GetDeviceByIdAsync(int deviceId, CancellationToken cancellationToken = default)
         {
             using var dbContext = _dbContextFactory.CreateDbContext();
             return await dbContext.Devices
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(d => d.Id == deviceId, cancellationToken);
         }
         public async Task<Device[]> GetDevicesAsync(CancellationToken cancellationToken = default)
         {
@@ -32,6 +33,39 @@ namespace TempMonitor.Services.Implementation
                 AsNoTracking().
                 ToArrayAsync(cancellationToken);
         }
+        public async Task<Device[]> GetOnlineDevicesAsync(CancellationToken cancellationToken = default)
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+            return await dbContext.Devices
+                .AsNoTracking()
+                .Where(d => d.IsOnline)
+                .ToArrayAsync(cancellationToken);
+        }
+
+
+        public async Task<ModbusPoint[]> GetPointsByDeviceIdAsync(int deviceId, bool? isEnabled = null, CancellationToken cancellationToken = default) 
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            IQueryable<ModbusPoint> query = dbContext.Points
+                .AsNoTracking()
+                .Where(p => p.DeviceId == deviceId);
+
+            if (isEnabled.HasValue) 
+            {
+                query = query.Where(p => p.IsEnabled == isEnabled.Value);
+            }
+
+            return await query.ToArrayAsync(cancellationToken);
+        }
+        public Task<ModbusPoint?> GetPointByIdAsync(int pointId, CancellationToken cancellationToken = default)
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+            return dbContext.Points
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == pointId, cancellationToken);
+        }
+
 
         public async Task<List<TemperatureRecord>> GetLatestRecordsAsync(int deviceId, int count, CancellationToken cancellationToken = default)
         {
@@ -43,16 +77,6 @@ namespace TempMonitor.Services.Implementation
                 .Take(count)
                 .ToListAsync(cancellationToken);
         }
-
-        public async Task<Device[]> GetOnlineDevicesAsync(CancellationToken cancellationToken = default)
-        {
-            using var dbContext = _dbContextFactory.CreateDbContext();
-            return await dbContext.Devices
-                .AsNoTracking()
-                .Where(d=>d.IsOnline)
-                .ToArrayAsync(cancellationToken);
-        }
-
         public async Task<List<TemperatureRecord>> GetRecordsAsync(int deviceId, DateTime start, DateTime end, CancellationToken cancellationToken = default)
         {
             using var dbContext = _dbContextFactory.CreateDbContext();

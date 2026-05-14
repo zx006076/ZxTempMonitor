@@ -12,9 +12,9 @@ namespace TempMonitor.Services.Interface
         /// <summary>
         /// 获取单个设备
         /// </summary>
-        /// <param name="id">设备id</param>
+        /// <param name="deviceId">设备Id</param>
         /// <returns></returns>
-        Task<Device?> GetDeviceByIdAsync(int id, CancellationToken cancellationToken = default);
+        Task<Device?> GetDeviceByIdAsync(int deviceId, CancellationToken cancellationToken = default);
         /// <summary>
         /// 获取所有设备
         /// </summary>
@@ -26,6 +26,22 @@ namespace TempMonitor.Services.Interface
         /// <returns></returns>
         Task<Device[]> GetOnlineDevicesAsync(CancellationToken cancellationToken = default);
 
+
+        /// <summary>
+        /// 查询指定设备有哪些点位
+        /// </summary>
+        /// <param name="deviceId">设备Id</param>
+        /// <param name="isEnabled">可选的参数 true=只查启用 false=只查禁用 null=不过滤(全部)</param>
+        /// <returns></returns>
+        Task<ModbusPoint[]> GetPointsByDeviceIdAsync(int deviceId, bool? isEnabled = null, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 获取单个点位
+        /// </summary>
+        /// <param name="pointId">点位Id</param>
+        /// <returns></returns>
+        Task<ModbusPoint?> GetPointByIdAsync(int pointId, CancellationToken cancellationToken = default);
+
+
         /// <summary>
         /// 查询指定设备最近N条数据
         /// </summary>
@@ -33,7 +49,6 @@ namespace TempMonitor.Services.Interface
         /// <param name="count">数据条数</param>
         /// <returns></returns>
         Task<List<TemperatureRecord>> GetLatestRecordsAsync(int deviceId, int count, CancellationToken cancellationToken = default);
-
         /// <summary>
         /// 按时间范围查询设备近期数据
         /// </summary>

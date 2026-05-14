@@ -8,6 +8,9 @@ namespace TempMonitor.Data.Entities
 {
     public class Device
     {
+        /// <summary>
+        /// 设备Id
+        /// </summary>
         public int Id { get; set; }
         /// <summary>
         /// 设备名称
