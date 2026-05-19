@@ -13,11 +13,11 @@ namespace TempMonitor.Helpers
     {
         private readonly IStreamResource _inner;
 
-        private readonly ILogger<ModbusService> _logger;
+        private readonly ILogger<ModbusRtuService> _logger;
 
         public LoggingStreamResource(
             IStreamResource inner,
-            ILogger<ModbusService> logger)
+            ILogger<ModbusRtuService> logger)
         {
             _inner = inner;
             _logger = logger;

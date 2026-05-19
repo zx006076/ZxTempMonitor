@@ -7,7 +7,7 @@ using TempMonitor.Data.Entities;
 
 namespace TempMonitor.Services.Interface
 {
-    public interface IModbusService : IDisposable
+    public interface IModbusService 
     {
         /// <summary>
         /// 获取当前连接状态。
@@ -16,13 +16,12 @@ namespace TempMonitor.Services.Interface
         /// <summary>
         /// 连接到指定的Modbus从站设备。
         /// </summary>
-        /// <param name="ipAddress">IP地址</param>
-        /// <returns>表示异步操作的任务</returns>
+        /// <param name="device">设备信息</param>
         Task ConnectAsync(Device device, CancellationToken cancellationToken = default);
         /// <summary>
         /// 断开当前连接。
         /// </summary>
-        void Disconnect();
+        Task DisconnectAsync(CancellationToken cancellationToken = default);
         /// <summary>
         /// 读保持寄存器
         /// </summary>

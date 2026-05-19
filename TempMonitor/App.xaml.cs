@@ -16,6 +16,7 @@ using TempMonitor.Services.Implementation;
 using TempMonitor.Services.Interface;
 using TempMonitor.ViewModels;
 using TempMonitor.Views;
+using TempMonitor.Views.UserControls;
 
 namespace TempMonitor
 {
@@ -25,7 +26,6 @@ namespace TempMonitor
     public partial class App : Application
     {
         public static IServiceProvider Services { get; private set; }
-        public new static App Current => (App)Application.Current;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -61,12 +61,15 @@ namespace TempMonitor
             services.AddDbContextFactory<AppDbContext>(options =>
                 options.UseSqlite(GetConnectionString(configuration)));
 
-            services.AddTransient<IRepository, Repository>();
-            services.AddTransient<IModbusService, ModbusService>();
-            services.AddTransient<DeviceService>();
+            services.AddSingleton<IRepository, Repository>();
+            services.AddSingleton<IModbusService, ModbusRtuService>();
+            services.AddSingleton<SerialPortManager>();
+            services.AddSingleton<DeviceService>();
 
             services.AddTransient<MainWindow>();
             services.AddTransient<MainWindowVM>();
+            services.AddTransient<TemperatureMonitorUC>();
+            services.AddTransient<TemperatureMonitorUCVM>();
         }
         private string GetConnectionString(IConfiguration configuration)
         {

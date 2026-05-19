@@ -22,6 +22,7 @@ namespace TempMonitor.Views
         public MainWindow(MainWindowVM mainWindowVM)
         {
             InitializeComponent();
+
             _mainWindowVM = mainWindowVM;
             DataContext = _mainWindowVM;
         }

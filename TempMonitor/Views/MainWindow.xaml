@@ -3,9 +3,16 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft. com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:TempMonitor.ViewModels"
+        xmlns:views="clr-namespace:TempMonitor.Views.UserControls"
         xmlns:local="clr-namespace:TempMonitor.Views"
         mc:Ignorable="d"
         Title="工业温度监控系统" Height="600" Width="1000">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:TemperatureMonitorUCVM}">
+            <views:TemperatureMonitorUC/>
+        </DataTemplate>
+    </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="50"></RowDefinition>
@@ -14,7 +21,7 @@
         </Grid.RowDefinitions>
         
         <!--第一行 顶部-->
-        <Border BorderThickness="0,1,0,2" BorderBrush="GreenYellow">
+        <Border BorderThickness="0,1,0,2" BorderBrush="Black">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition></ColumnDefinition>
@@ -22,10 +29,27 @@
                     <ColumnDefinition></ColumnDefinition>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="在线设备" FontSize="15" VerticalAlignment="Center" Margin="10,0,10,0"></TextBlock>
-                    <TextBlock Text="{Binding DeviceStatusText}" FontSize="15" VerticalAlignment="Center"></TextBlock>
-                </StackPanel>
+                <Border Background="DeepSkyBlue">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="当前时间 :" FontSize="20" VerticalAlignment="Center" Margin="10,0,5,0"></TextBlock>
+                        <TextBlock Text="{Binding CurrentTime,StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
+                               FontSize="20" FontWeight="Bold" Foreground="Blue" VerticalAlignment="Center">
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="GhostWhite"  Grid.Column="1">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="在线设备 :" FontSize="20" VerticalAlignment="Center" Margin="10,0,20,0"></TextBlock>
+                        <TextBlock Text="{Binding DeviceStatusText}"
+                               FontSize="25" FontWeight="Bold" VerticalAlignment="Center" Foreground="LimeGreen">
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="DeepSkyBlue"  Grid.Column="2">
+                    
+                </Border>
             </Grid>
         </Border>
 
@@ -36,17 +60,21 @@
                 <ColumnDefinition></ColumnDefinition>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Background="AliceBlue">
-                <RadioButton Content="实时监控" FontSize="15" Margin="10"
-                             IsChecked="True"></RadioButton>
-                <RadioButton Content="历史数据" FontSize="15" Margin="10"></RadioButton>
-            </StackPanel>
+            <ListBox ItemsSource="{Binding Menus}"
+                     SelectedItem="{Binding SelectedMenu}">
 
-            <ContentControl Grid.Row="1"></ContentControl>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Title}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}"></ContentControl>
         </Grid>
 
         <!--第三行 底部-->
-        <Border Grid.Row="2" BorderThickness="0,2,0,0" BorderBrush="GreenYellow">
+        <Border Grid.Row="2" BorderThickness="0,2,0,0" BorderBrush="Black">
             
         </Border>
     </Grid>
