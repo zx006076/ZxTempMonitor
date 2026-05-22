@@ -11,7 +11,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using TempMonitor.ViewModels;
 
-namespace TempMonitor.Views
+namespace TempMonitor
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml

@@ -26,6 +26,7 @@ namespace TempMonitor
     public partial class App : Application
     {
         public static IServiceProvider Services { get; private set; }
+        public new static App Current => (App)Application.Current;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -68,8 +69,12 @@ namespace TempMonitor
 
             services.AddTransient<MainWindow>();
             services.AddTransient<MainWindowVM>();
+
             services.AddTransient<TemperatureMonitorUC>();
             services.AddTransient<TemperatureMonitorUCVM>();
+
+            services.AddTransient<DeviceManagementUC>();
+            services.AddTransient<DeviceManagementUCVM>();
         }
         private string GetConnectionString(IConfiguration configuration)
         {

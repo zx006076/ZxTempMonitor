@@ -31,9 +31,6 @@ namespace TempMonitor.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("IsOnline")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("PortName")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -44,8 +41,6 @@ namespace TempMonitor.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedTime");
-
-                    b.HasIndex("IsOnline");
 
                     b.HasIndex("PortName", "SlaveId")
                         .IsUnique();

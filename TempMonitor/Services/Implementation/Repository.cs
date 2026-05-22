@@ -33,13 +33,32 @@ namespace TempMonitor.Services.Implementation
                 AsNoTracking().
                 ToArrayAsync(cancellationToken);
         }
-        public async Task<Device[]> GetOnlineDevicesAsync(CancellationToken cancellationToken = default)
+        public async Task AddDeviceAsync(Device device, CancellationToken cancellationToken = default)
         {
             using var dbContext = _dbContextFactory.CreateDbContext();
-            return await dbContext.Devices
-                .AsNoTracking()
-                .Where(d => d.IsOnline)
-                .ToArrayAsync(cancellationToken);
+
+            await dbContext.Devices.AddAsync(device, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        public async Task UpdateDeviceAsync(Device device, CancellationToken cancellationToken = default)
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            dbContext.Devices.Update(device);
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        public async Task DeleteDeviceAsync(int deviceId, CancellationToken cancellationToken = default) 
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            var device = await dbContext.Devices.FirstOrDefaultAsync(d => d.Id == deviceId, cancellationToken);
+
+            if (device != null)
+            {
+                dbContext.Devices.Remove(device);
+                await dbContext.SaveChangesAsync(cancellationToken);
+            }
         }
 
 
@@ -64,6 +83,40 @@ namespace TempMonitor.Services.Implementation
             return dbContext.Points
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.Id == pointId, cancellationToken);
+        }
+        public async Task AddPointAsync(ModbusPoint point, CancellationToken cancellationToken = default) 
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            bool exists = await dbContext.Devices
+                .AnyAsync(d => d.Id == point.DeviceId);
+            if (!exists)
+            {
+                throw new Exception("设备不存在");
+            }
+
+            await dbContext.Points.AddAsync(point,cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        public async Task UpdatePointAsync(ModbusPoint point, CancellationToken cancellationToken = default) 
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            dbContext.Points.Update(point);
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        public async Task DeletePointAsync(int pointId, CancellationToken cancellationToken = default)
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            var point = await dbContext.Points.FirstOrDefaultAsync(p => p.Id == pointId, cancellationToken);
+
+            if (point != null)
+            {
+                dbContext.Points.Remove(point);
+                await dbContext.SaveChangesAsync(cancellationToken);
+            }
         }
 
 

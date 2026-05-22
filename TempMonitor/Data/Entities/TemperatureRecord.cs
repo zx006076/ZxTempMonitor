@@ -16,7 +16,7 @@ namespace TempMonitor.Data.Entities
         /// <summary>
         /// 用于配置EFCore单向导航属性
         /// </summary>
-        public Device Device { get; set; }
+        public Device? Device { get; set; }
         /// <summary>
         /// 温度值
         /// </summary>
@@ -24,6 +24,6 @@ namespace TempMonitor.Data.Entities
         /// <summary>
         /// 时间戳
         /// </summary>
-        public DateTime Timestamp { get; set; }
+        public DateTime Timestamp { get; set; } = DateTime.Now;
     }
 }

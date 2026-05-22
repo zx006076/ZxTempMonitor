@@ -21,10 +21,20 @@ namespace TempMonitor.Services.Interface
         /// <returns></returns>
         Task<Device[]> GetDevicesAsync(CancellationToken cancellationToken = default);
         /// <summary>
-        /// 获取在线设备
+        /// 添加设备
         /// </summary>
-        /// <returns></returns>
-        Task<Device[]> GetOnlineDevicesAsync(CancellationToken cancellationToken = default);
+        /// <param name="device">设备实体</param>
+        Task AddDeviceAsync(Device device, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 修改指定设备信息
+        /// </summary>
+        /// <param name="device">设备实体</param>
+        Task UpdateDeviceAsync(Device device, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 删除指定设备
+        /// </summary>
+        /// <param name="deviceId">设备Id</param>
+        Task DeleteDeviceAsync(int deviceId, CancellationToken cancellationToken = default);
 
 
         /// <summary>
@@ -40,6 +50,24 @@ namespace TempMonitor.Services.Interface
         /// <param name="pointId">点位Id</param>
         /// <returns></returns>
         Task<ModbusPoint?> GetPointByIdAsync(int pointId, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 添加点位
+        /// </summary>
+        /// <param name="point">点位实体</param>
+        /// <returns></returns>
+        Task AddPointAsync(ModbusPoint point, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 修改指定点位信息
+        /// </summary>
+        /// <param name="point">点位实体</param>
+        /// <returns></returns>
+        Task UpdatePointAsync(ModbusPoint point, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 删除指定点位
+        /// </summary>
+        /// <param name="id">点位Id</param>
+        /// <returns></returns>
+        Task DeletePointAsync(int pointId, CancellationToken cancellationToken = default);
 
 
         /// <summary>

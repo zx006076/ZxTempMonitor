@@ -20,7 +20,5 @@ namespace TempMonitor.Services.Implementation
             _repository = repository;
             _modbusService = modbusService;
         }
-        public int OnlineDeviceCount => _devices.Count(x => x.IsOnline == true);
-        public int TotalDeviceCount => _devices.Count;
     }
 }

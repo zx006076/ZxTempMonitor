@@ -24,7 +24,6 @@ namespace TempMonitor.Data.Configurations
 
             builder.HasIndex(x => new { x.PortName, x.SlaveId }).IsUnique();
 
-            builder.HasIndex(x => x.IsOnline);
             builder.HasIndex(x => x.CreatedTime);
         }
     }

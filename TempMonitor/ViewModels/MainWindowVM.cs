@@ -20,22 +20,24 @@ namespace TempMonitor.ViewModels
     {
         public IReadOnlyList<NavigationItem> Menus { get; } =
         [
-            new("实时监控", typeof(TemperatureMonitorUCVM)),
+            new("👀 实时监控", typeof(TemperatureMonitorUCVM)),
+            new("🤖 设备管理", typeof(DeviceManagementUCVM))
         ];
         [ObservableProperty]
         private NavigationItem? selectedMenu;
+
         [ObservableProperty]
         private ViewModelBase? currentViewModel;
 
+        [ObservableProperty]
+        private DateTime currentTime = DateTime.Now;
 
         private readonly DispatcherTimer _timer;
 
         private readonly IServiceProvider _serviceProvider;
-        private readonly DeviceService _deviceService;
-        public MainWindowVM(IServiceProvider serviceProvider, DeviceService deviceService)
+        public MainWindowVM(IServiceProvider serviceProvider)
         {
             _serviceProvider = serviceProvider;
-            _deviceService = deviceService;
 
             SelectedMenu = Menus.First();
 
@@ -47,25 +49,11 @@ namespace TempMonitor.ViewModels
 
             _timer.Start();
         }
-        [ObservableProperty]
-        private DateTime currentTime = DateTime.Now;
 
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(DeviceStatusText))]
-        private int onlineDeviceCount;
-
-        [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(DeviceStatusText))]
-        private int totalDeviceCount;
-
-        public string DeviceStatusText =>
-            $"{OnlineDeviceCount}/{TotalDeviceCount}";
 
         private void Timer_Tick(object? sender, EventArgs e)
         {
             CurrentTime = DateTime.Now;
-            OnlineDeviceCount = _deviceService.OnlineDeviceCount;
-            TotalDeviceCount = _deviceService.TotalDeviceCount;
         }
 
         partial void OnSelectedMenuChanged(NavigationItem? value)
