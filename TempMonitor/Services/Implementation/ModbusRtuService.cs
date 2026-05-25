@@ -25,7 +25,6 @@ namespace TempMonitor.Services.Implementation
     public class ModbusRtuService : IModbusService,IDisposable
     {
         private IModbusMaster? _master;
-        private Device? _currentDevice;
 
         private readonly SemaphoreSlim _semaphore = new(1, 1);
 
@@ -37,8 +36,14 @@ namespace TempMonitor.Services.Implementation
             _logger = logger;
         }
         public bool IsConnected => _serialPortManager.IsOpen;
-        public async Task ConnectAsync(Device device, CancellationToken cancellationToken = default)
+
+        public async Task ConnectAsync(string portName, CancellationToken cancellationToken = default)
         {
+            if (_serialPortManager.IsOpen && _serialPortManager.Port.PortName == portName)
+            {
+                return;
+            }
+
             ThrowIfDisposed();
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -54,12 +59,9 @@ namespace TempMonitor.Services.Implementation
 
                 DisconnectInternal();
 
-                using var scop = BeginDeviceScope(device);
-                _logger.LogInformation("开始连接设备");
-
                 try
                 {
-                    _serialPortManager.Open(device);
+                    _serialPortManager.Open(portName);
 
                     var adapter = new SerialPortAdapter(_serialPortManager.Port);
 
@@ -75,15 +77,12 @@ namespace TempMonitor.Services.Implementation
                     master.Transport.WaitToRetryMilliseconds = 300;
 
                     _master = master;
-                    _currentDevice = device;
-
-                    _logger.LogInformation("设备连接成功");
                 }
                 catch (Exception ex)
                 {
                     master?.Dispose();
                     _serialPortManager.Close();
-                    _logger.LogError(ex, "设备连接失败");
+                    _logger.LogError(ex, "Modbus RTU 初始化失败 {PortName}", portName);
                     throw;
                 }
             }
@@ -118,13 +117,6 @@ namespace TempMonitor.Services.Implementation
         }
         private void DisconnectInternal()
         {
-            using var scope = BeginDeviceScope(_currentDevice);
-
-            if (_currentDevice != null)
-            {
-                _logger.LogInformation("正在断开设备连接");
-            }
-
             _master?.Dispose();
             _master = null;
 
@@ -132,8 +124,8 @@ namespace TempMonitor.Services.Implementation
             {
                 _serialPortManager.Close();
             }
-            _currentDevice = null;
         }
+
         private bool _disposed;
         private void ThrowIfDisposed()
         {
@@ -153,9 +145,10 @@ namespace TempMonitor.Services.Implementation
             _semaphore.Dispose();
         }
 
-        public async Task<float> ReadFloatAsync(ushort startAddress, CancellationToken cancellationToken = default)
+        public async Task<float> ReadFloatAsync(byte slaveId, ushort startAddress, CancellationToken cancellationToken = default)
         {
             ushort[] registers = await ReadHoldingRegistersAsync(
+                slaveId,
                 startAddress,
                 2,
                 cancellationToken);
@@ -179,7 +172,7 @@ namespace TempMonitor.Services.Implementation
 
             return value;
         }
-        public async Task WriteFloatAsync(ushort startAddress,float value,CancellationToken cancellationToken = default) 
+        public async Task WriteFloatAsync(byte slaveId, ushort startAddress,float value,CancellationToken cancellationToken = default) 
         {
             byte[] bytes = BitConverter.GetBytes(value);
 
@@ -193,6 +186,7 @@ namespace TempMonitor.Services.Implementation
                 (ushort)((bytes[2] << 8) | bytes[3])];
 
             await WriteMultipleRegistersAsync(
+                slaveId,
                 startAddress,
                 registers,
                 cancellationToken);
@@ -201,7 +195,7 @@ namespace TempMonitor.Services.Implementation
                 startAddress, value);
         }
 
-        public async Task<ushort[]> ReadHoldingRegistersAsync(ushort startAddress, ushort numberOfPoints, CancellationToken cancellationToken = default)
+        public async Task<ushort[]> ReadHoldingRegistersAsync(byte slaveId, ushort startAddress, ushort numberOfPoints, CancellationToken cancellationToken = default)
         {
             ThrowIfDisposed();
             bool lockTaken = false;
@@ -211,18 +205,18 @@ namespace TempMonitor.Services.Implementation
                 await _semaphore.WaitAsync(cancellationToken);
                 lockTaken = true;
 
-                if (_master == null || _currentDevice == null || !_serialPortManager.IsOpen)
+                if (_master == null || !_serialPortManager.IsOpen)
                 {
                     throw new InvalidOperationException("未连接 Modbus 设备");
                 }
-                using var scope = BeginDeviceScope(_currentDevice);
+                using var scope = BeginModbusScope(slaveId);
 
                 _logger.LogDebug("开始读取保持寄存器 Start={Start} Count={Count}",
                     startAddress,
                     numberOfPoints);
 
                 var results = await _master.ReadHoldingRegistersAsync(
-                    _currentDevice.SlaveId,
+                    slaveId,
                     startAddress,
                     numberOfPoints);
 
@@ -239,7 +233,7 @@ namespace TempMonitor.Services.Implementation
                 }
             }
         }
-        public async Task WriteSingleRegisterAsync(ushort startAddress, ushort value, CancellationToken cancellationToken = default)
+        public async Task WriteSingleRegisterAsync(byte slaveId, ushort startAddress, ushort value, CancellationToken cancellationToken = default)
         {
             ThrowIfDisposed();
             bool lockTaken = false;
@@ -249,19 +243,19 @@ namespace TempMonitor.Services.Implementation
                 await _semaphore.WaitAsync(cancellationToken);
                 lockTaken = true;
 
-                if (_master == null || _currentDevice == null || !_serialPortManager.IsOpen)
+                if (_master == null || !_serialPortManager.IsOpen)
                 {
                     throw new InvalidOperationException("未连接 Modbus 设备");
                 }
 
-                using var scope = BeginDeviceScope(_currentDevice);
+                using var scope = BeginModbusScope(slaveId);
 
                 _logger.LogDebug("开始写单个寄存器 Start={Start} Value={Value}",
                     startAddress,
                     value);
 
                 await _master.WriteSingleRegisterAsync(
-                    _currentDevice.SlaveId,
+                    slaveId,
                     startAddress,
                     value);
 
@@ -276,7 +270,7 @@ namespace TempMonitor.Services.Implementation
                 }
             }
         }
-        public async Task WriteMultipleRegistersAsync(ushort startAddress, ushort[] values, CancellationToken cancellationToken = default) 
+        public async Task WriteMultipleRegistersAsync(byte slaveId, ushort startAddress, ushort[] values, CancellationToken cancellationToken = default) 
         {
             ThrowIfDisposed();
             bool lockTaken = false;
@@ -286,12 +280,12 @@ namespace TempMonitor.Services.Implementation
                 await _semaphore.WaitAsync(cancellationToken);
                 lockTaken = true;
 
-                if (_master == null || _currentDevice == null || !_serialPortManager.IsOpen)
+                if (_master == null || !_serialPortManager.IsOpen)
                 {
                     throw new InvalidOperationException("未连接设备");
                 }
 
-                using var scope = BeginDeviceScope(_currentDevice);
+                using var scope = BeginModbusScope(slaveId);
 
                 _logger.LogDebug("开始写多个寄存器 Start={Start} Count={Count} Values={Value}",
                     startAddress,
@@ -299,7 +293,7 @@ namespace TempMonitor.Services.Implementation
                     string.Join(",", values));
 
                 await _master.WriteMultipleRegistersAsync(
-                    _currentDevice.SlaveId,
+                    slaveId,
                     startAddress,
                     values);
 
@@ -314,17 +308,12 @@ namespace TempMonitor.Services.Implementation
                 }
             }
         }
-        private IDisposable? BeginDeviceScope(Device? device)
+        private IDisposable? BeginModbusScope(byte slaveId)
         {
-            if (device == null)
-            {
-                return null;
-            }
-
             return _logger.BeginScope(new Dictionary<string, object>
             {
-                ["Port"] = device.PortName,
-                ["SlaveId"] = device.SlaveId
+                ["Port"] = _serialPortManager.Port.PortName,
+                ["SlaveId"] = slaveId
             });
         }
     }

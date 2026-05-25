@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using TempMonitor.Data.Entities;
 using TempMonitor.Helpers;
 using TempMonitor.Services.Implementation;
+using TempMonitor.Services.Runtime;
 
 namespace TempMonitor.ViewModels
 {

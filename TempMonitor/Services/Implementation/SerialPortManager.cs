@@ -24,19 +24,19 @@ namespace TempMonitor.Services.Implementation
             _configuration = configuration;
             _logger = logger;
         }
-        public void Open(Device device) 
+        public void Open(string portName) 
         {
-            ArgumentNullException.ThrowIfNull(device);
+            ArgumentNullException.ThrowIfNull(portName);
 
             Close();
 
-            _logger.LogInformation("开始打开串口 {PortName}", device.PortName);
+            _logger.LogInformation("开始打开串口 {PortName}", portName);
 
             try
             {
                 _serialPort = new SerialPort
                 {
-                    PortName = device.PortName,
+                    PortName = portName,
                     BaudRate = _configuration.GetValue<int>("SerialPorts:BaudRate", 9600),
                     Parity = _configuration.GetValue<Parity>("SerialPorts:Parity", Parity.None),
                     DataBits = _configuration.GetValue<int>("SerialPorts:DataBits", 8),
@@ -53,13 +53,13 @@ namespace TempMonitor.Services.Implementation
                     _serialPort.DataBits,
                     _serialPort.StopBits);
 
-                _logger.LogInformation("打开串口成功 {PortName}", device.PortName);
+                _logger.LogInformation("打开串口成功 {PortName}", portName);
             }
             catch (Exception ex)
             {
                 _serialPort?.Dispose();
                 _serialPort = null;
-                _logger.LogError(ex, "打开串口异常 {PortName}", device.PortName);
+                _logger.LogError(ex, "打开串口异常 {PortName}", portName);
                 throw;
             }
         }
