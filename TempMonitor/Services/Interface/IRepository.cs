@@ -45,6 +45,11 @@ namespace TempMonitor.Services.Interface
         /// <returns></returns>
         Task<ModbusPoint[]> GetPointsByDeviceIdAsync(int deviceId, bool? isEnabled = null, CancellationToken cancellationToken = default);
         /// <summary>
+        /// 获取所有点位
+        /// </summary>
+        /// <returns></returns>
+        Task<ModbusPoint[]> GetPointsAsync(CancellationToken cancellationToken = default);
+        /// <summary>
         /// 获取单个点位
         /// </summary>
         /// <param name="pointId">点位Id</param>

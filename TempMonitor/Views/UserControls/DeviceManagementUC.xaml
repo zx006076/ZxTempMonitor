@@ -71,7 +71,7 @@
                   SelectedItem="{Binding SelectedPoint}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="点位名称" Binding="{Binding PointName}"/>
-                <DataGridTextColumn Header="PLC地址" Binding="{Binding Address}"/>
+                <DataGridTextColumn Header="PLC地址（0-based）" Binding="{Binding Address}"/>
                 <DataGridTextColumn Header="寄存器类型" Binding="{Binding RegisterType}"/>
                 <DataGridTextColumn Header="数据类型" Binding="{Binding DataType}"/>
                 <DataGridTextColumn Header="数据单位(可选)" Binding="{Binding Unit}"/>

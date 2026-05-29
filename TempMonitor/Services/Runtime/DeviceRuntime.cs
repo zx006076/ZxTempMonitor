@@ -11,7 +11,9 @@ namespace TempMonitor.Services.Runtime
     public class DeviceRuntime
     {
         public int DeviceId { get; init; }
-        public string DeviceName { get; set; }
+        public string DeviceName { get; set; } = string.Empty;
+        public string PortName { get; init; } = string.Empty;
+        public byte SlaveId { get; init; }
         public List<ModbusPoint> Points { get; set; } = new List<ModbusPoint>();
         public float Temperature { get; set; }
         public bool IsOnline { get; set; }

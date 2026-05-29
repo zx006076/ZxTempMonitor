@@ -10,6 +10,7 @@ using System.Configuration;
 using System.Data;
 using System.IO;
 using System.Net;
+using System.Threading.Tasks;
 using System.Windows;
 using TempMonitor.Data;
 using TempMonitor.Services.Implementation;
@@ -28,7 +29,7 @@ namespace TempMonitor
         public static IServiceProvider Services { get; private set; }
         public new static App Current => (App)Application.Current;
 
-        protected override void OnStartup(StartupEventArgs e)
+        protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
@@ -41,6 +42,12 @@ namespace TempMonitor
             ConfigureServices(serviceCollection, configBuilder);
 
             Services = serviceCollection.BuildServiceProvider();
+
+            var deviceService = Services.GetRequiredService<DeviceService>();
+
+            await deviceService.InitializeAsync();
+
+            deviceService.Start();
 
             var mainWindow = Services.GetRequiredService<MainWindow>();
             mainWindow.Show();
@@ -75,6 +82,29 @@ namespace TempMonitor
 
             services.AddTransient<DeviceManagementUC>();
             services.AddTransient<DeviceManagementUCVM>();
+        }
+        protected override async void OnExit(ExitEventArgs e)
+        {
+            if (Services is IDisposable disposable)
+            {
+                try
+                {
+                    var deviceService =
+                        Services.GetRequiredService<DeviceService>();
+
+                    await deviceService.StopAsync();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "停止 DeviceService 失败");
+                }
+
+                disposable.Dispose();
+            }
+
+            Log.CloseAndFlush();
+
+            base.OnExit(e);
         }
         private string GetConnectionString(IConfiguration configuration)
         {

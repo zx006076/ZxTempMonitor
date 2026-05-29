@@ -10,6 +10,7 @@ using Serilog.Core;
 using SQLitePCL;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.IO.Ports;
 using System.Linq;
 using System.Security.Cryptography.Xml;
@@ -22,7 +23,7 @@ using TempMonitor.Services.Interface;
 
 namespace TempMonitor.Services.Implementation
 {
-    public class ModbusRtuService : IModbusService,IDisposable
+    public class ModbusRtuService : IModbusService, IDisposable
     {
         private IModbusMaster? _master;
 
@@ -30,10 +31,13 @@ namespace TempMonitor.Services.Implementation
 
         private readonly SerialPortManager _serialPortManager;
         private readonly ILogger<ModbusRtuService> _logger;
-        public ModbusRtuService(ILogger<ModbusRtuService> logger, SerialPortManager serialPortManager)
+        private readonly ILoggerFactory _loggerFactory;
+        public ModbusRtuService(SerialPortManager serialPortManager,
+            ILogger<ModbusRtuService> logger, ILoggerFactory loggerFactory)
         {
             _serialPortManager = serialPortManager;
             _logger = logger;
+            _loggerFactory = loggerFactory;
         }
         public bool IsConnected => _serialPortManager.IsOpen;
 
@@ -65,7 +69,9 @@ namespace TempMonitor.Services.Implementation
 
                     var adapter = new SerialPortAdapter(_serialPortManager.Port);
 
-                    var loggingAdapter = new LoggingStreamResource(adapter, _logger);
+                    var streamLogger = _loggerFactory.CreateLogger<LoggingStreamResource>();
+
+                    var loggingAdapter = new LoggingStreamResource(adapter, streamLogger);
 
                     var factory = new ModbusFactory();
 
@@ -141,8 +147,6 @@ namespace TempMonitor.Services.Implementation
             _disposed = true;
 
             DisconnectInternal();
-
-            _semaphore.Dispose();
         }
 
         public async Task<float> ReadFloatAsync(byte slaveId, ushort startAddress, CancellationToken cancellationToken = default)
@@ -166,13 +170,14 @@ namespace TempMonitor.Services.Implementation
             }
             float value = BitConverter.ToSingle(bytes, 0);
 
-            _logger.LogDebug("读取浮点数 Address={Address} Value={Value}",
+            _logger.LogDebug("读取浮点数 SlaveId={SlaveId} Address={Address} Value={Value}",
+                slaveId,
                 startAddress,
                 value);
 
             return value;
         }
-        public async Task WriteFloatAsync(byte slaveId, ushort startAddress,float value,CancellationToken cancellationToken = default) 
+        public async Task WriteFloatAsync(byte slaveId, ushort startAddress, float value, CancellationToken cancellationToken = default)
         {
             byte[] bytes = BitConverter.GetBytes(value);
 
@@ -191,130 +196,125 @@ namespace TempMonitor.Services.Implementation
                 registers,
                 cancellationToken);
 
-            _logger.LogDebug("写入浮点数 Start={Start} Value={Value}",
+            _logger.LogDebug("写入浮点数 SlaveId={SlaveId} Start={Start} Value={Value}",
+                slaveId,
                 startAddress, value);
         }
 
         public async Task<ushort[]> ReadHoldingRegistersAsync(byte slaveId, ushort startAddress, ushort numberOfPoints, CancellationToken cancellationToken = default)
         {
-            ThrowIfDisposed();
-            bool lockTaken = false;
-
-            try
-            {
-                await _semaphore.WaitAsync(cancellationToken);
-                lockTaken = true;
-
-                if (_master == null || !_serialPortManager.IsOpen)
-                {
-                    throw new InvalidOperationException("未连接 Modbus 设备");
-                }
-                using var scope = BeginModbusScope(slaveId);
-
-                _logger.LogDebug("开始读取保持寄存器 Start={Start} Count={Count}",
-                    startAddress,
-                    numberOfPoints);
-
-                var results = await _master.ReadHoldingRegistersAsync(
+            _logger.LogDebug("开始读取保持寄存器 SlaveId={SlaveId} Start={Start} Count={Count}",
                     slaveId,
                     startAddress,
                     numberOfPoints);
 
-                _logger.LogDebug("读取成功 Values={Values}",
-                    string.Join(",", results));
+            var results = await ExecuteAsync(
+                master => master.ReadHoldingRegistersAsync(
+                    slaveId,
+                    startAddress,
+                    numberOfPoints),
+                cancellationToken);
 
-                return results;
-            }
-            finally 
-            {
-                if (lockTaken)
-                {
-                    _semaphore.Release();
-                }
-            }
+            _logger.LogDebug("读取成功 SlaveId={SlaveId} Values={Values}",
+                slaveId,
+                string.Join(",", results));
+
+            return results;
         }
         public async Task WriteSingleRegisterAsync(byte slaveId, ushort startAddress, ushort value, CancellationToken cancellationToken = default)
         {
+            _logger.LogDebug("开始写单个寄存器 SlaveId={SlaveId} Start={Start} Value={Value}",
+                slaveId,
+                startAddress,
+                value);
+
+            await ExecuteAsync(
+                master => master.WriteSingleRegisterAsync(
+                    slaveId,
+                    startAddress,
+                    value));
+
+            _logger.LogDebug("写入成功 SlaveId={SlaveId} Start={Start}",
+                slaveId,
+                startAddress);
+        }
+        public async Task WriteMultipleRegistersAsync(byte slaveId, ushort startAddress, ushort[] values, CancellationToken cancellationToken = default)
+        {
+            _logger.LogDebug("开始写多个寄存器 SlaveId={SlaveId} Start={Start} Count={Count} Values={Value}",
+                slaveId,
+                startAddress,
+                (ushort)values.Length,
+                string.Join(",", values));
+
+            await ExecuteAsync(master => master.WriteMultipleRegistersAsync(
+                slaveId,
+                startAddress,
+                values));
+
+            _logger.LogDebug("写入成功 SlaveId={SlaveId} Start={Start} Count={Count}",
+                slaveId,
+                startAddress,
+                (ushort)values.Length);
+        }
+        private async Task<T> ExecuteAsync<T>(Func<IModbusMaster, Task<T>> action,
+            CancellationToken cancellationToken = default)
+        {
             ThrowIfDisposed();
-            bool lockTaken = false;
+
+            await _semaphore.WaitAsync(cancellationToken);
 
             try
             {
-                await _semaphore.WaitAsync(cancellationToken);
-                lockTaken = true;
-
                 if (_master == null || !_serialPortManager.IsOpen)
                 {
                     throw new InvalidOperationException("未连接 Modbus 设备");
                 }
 
-                using var scope = BeginModbusScope(slaveId);
+                return await action(_master);
+            }
+            catch (TimeoutException ex)
+            {
+                _logger.LogWarning(ex, "Modbus通信超时");
 
-                _logger.LogDebug("开始写单个寄存器 Start={Start} Value={Value}",
-                    startAddress,
-                    value);
+                throw;
+            }
+            catch (IOException ex)
+            {
+                _logger.LogWarning(ex, "串口通信异常");
 
-                await _master.WriteSingleRegisterAsync(
-                    slaveId,
-                    startAddress,
-                    value);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Modbus通信失败");
 
-                _logger.LogDebug("写入成功 Start={Start}",
-                    startAddress);
+                throw;
             }
             finally
             {
-                if (lockTaken)
-                {
-                    _semaphore.Release();
-                }
+                _semaphore.Release();
             }
         }
-        public async Task WriteMultipleRegistersAsync(byte slaveId, ushort startAddress, ushort[] values, CancellationToken cancellationToken = default) 
+        private async Task ExecuteAsync(Func<IModbusMaster, Task> action,
+            CancellationToken cancellationToken = default)
         {
             ThrowIfDisposed();
-            bool lockTaken = false;
+
+            await _semaphore.WaitAsync(cancellationToken);
 
             try
             {
-                await _semaphore.WaitAsync(cancellationToken);
-                lockTaken = true;
-
                 if (_master == null || !_serialPortManager.IsOpen)
                 {
-                    throw new InvalidOperationException("未连接设备");
+                    throw new InvalidOperationException("未连接 Modbus 设备");
                 }
 
-                using var scope = BeginModbusScope(slaveId);
-
-                _logger.LogDebug("开始写多个寄存器 Start={Start} Count={Count} Values={Value}",
-                    startAddress,
-                    (ushort)values.Length,
-                    string.Join(",", values));
-
-                await _master.WriteMultipleRegistersAsync(
-                    slaveId,
-                    startAddress,
-                    values);
-
-                _logger.LogDebug("写入成功 Start={Start} Count={Count}",
-                    startAddress, (ushort)values.Length);
+                await action(_master);
             }
             finally
             {
-                if (lockTaken)
-                {
-                    _semaphore.Release();
-                }
+                _semaphore.Release();
             }
-        }
-        private IDisposable? BeginModbusScope(byte slaveId)
-        {
-            return _logger.BeginScope(new Dictionary<string, object>
-            {
-                ["Port"] = _serialPortManager.Port.PortName,
-                ["SlaveId"] = slaveId
-            });
         }
     }
 }

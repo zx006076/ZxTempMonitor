@@ -27,7 +27,7 @@ namespace TempMonitor.Data.Configurations
             builder.HasOne(x=>x.Device)
                 .WithMany(d=>d.ModbusPoints)
                 .HasForeignKey(x => x.DeviceId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(x => x.DeviceId);
             builder.HasIndex(x => new { x.DeviceId, x.Address }).IsUnique();

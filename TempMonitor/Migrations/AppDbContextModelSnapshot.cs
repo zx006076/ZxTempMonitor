@@ -116,7 +116,7 @@ namespace TempMonitor.Migrations
                     b.HasOne("TempMonitor.Data.Entities.Device", "Device")
                         .WithMany("ModbusPoints")
                         .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Device");

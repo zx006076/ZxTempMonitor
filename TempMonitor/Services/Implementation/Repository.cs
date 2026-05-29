@@ -29,8 +29,10 @@ namespace TempMonitor.Services.Implementation
         public async Task<Device[]> GetDevicesAsync(CancellationToken cancellationToken = default)
         {
             using var dbContext = _dbContextFactory.CreateDbContext();
+
             return await dbContext.Devices.
                 AsNoTracking().
+                Include(d => d.ModbusPoints).
                 ToArrayAsync(cancellationToken);
         }
         public async Task AddDeviceAsync(Device device, CancellationToken cancellationToken = default)
@@ -52,7 +54,8 @@ namespace TempMonitor.Services.Implementation
         {
             using var dbContext = _dbContextFactory.CreateDbContext();
 
-            var device = await dbContext.Devices.FirstOrDefaultAsync(d => d.Id == deviceId, cancellationToken);
+            var device = await dbContext.Devices.
+                FirstOrDefaultAsync(d => d.Id == deviceId, cancellationToken);
 
             if (device != null)
             {
@@ -77,10 +80,18 @@ namespace TempMonitor.Services.Implementation
 
             return await query.ToArrayAsync(cancellationToken);
         }
-        public Task<ModbusPoint?> GetPointByIdAsync(int pointId, CancellationToken cancellationToken = default)
+        public async Task<ModbusPoint[]> GetPointsAsync(CancellationToken cancellationToken = default) 
         {
             using var dbContext = _dbContextFactory.CreateDbContext();
-            return dbContext.Points
+
+            return await dbContext.Points
+                .AsNoTracking()
+                .ToArrayAsync(cancellationToken);
+        }
+        public async Task<ModbusPoint?> GetPointByIdAsync(int pointId, CancellationToken cancellationToken = default)
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+            return await dbContext.Points
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.Id == pointId, cancellationToken);
         }

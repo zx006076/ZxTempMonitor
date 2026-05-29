@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -13,7 +14,7 @@ using TempMonitor.Services.Runtime;
 
 namespace TempMonitor.ViewModels
 {
-    public partial class TemperatureMonitorUCVM : ViewModelBase
+    public partial class TemperatureMonitorUCVM : ViewModelBase, IDisposable
     {
         private readonly DispatcherTimer _timer;
         public ObservableCollection<DeviceCardVM> DeviceData { get; } = [];
@@ -23,6 +24,15 @@ namespace TempMonitor.ViewModels
         public TemperatureMonitorUCVM(DeviceService deviceService)
         {
             _deviceService = deviceService;
+
+            foreach (var device in _deviceService.Devices)
+            {
+                DeviceData.Add(new DeviceCardVM
+                {
+                    DeviceId = device.DeviceId,
+                    DeviceName = device.DeviceName
+                });
+            }
 
             _timer = new DispatcherTimer
             {
@@ -36,19 +46,52 @@ namespace TempMonitor.ViewModels
 
         private void Timer_Tick(object? sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            foreach (var vm in DeviceData)
+            {
+                var runtime = _deviceService.Devices
+                    .FirstOrDefault(d => d.DeviceId == vm.DeviceId);
+
+                if (runtime == null)
+                {
+                    continue;
+                }
+
+                vm.Temperature = runtime.Temperature;
+
+                vm.IsOnline = runtime.IsOnline;
+            }
+        }
+        [RelayCommand]
+        public async Task ReloadDeviceListAsync() 
+        {
+            await _deviceService.ReloadAsync();
+
+            DeviceData.Clear();
+
+            foreach (var device in _deviceService.Devices)
+            {
+                DeviceData.Add(new DeviceCardVM
+                {
+                    DeviceId = device.DeviceId,
+                    DeviceName = device.DeviceName
+                });
+            }
+        }
+        public void Dispose()
+        {
+            _timer.Stop();
         }
 
-        public TemperatureMonitorUCVM()
-        {
-            DeviceData.Add(new DeviceCardVM { DeviceName = "设备1", Temperature = 35.6f, IsOnline = true }); 
-            DeviceData.Add(new DeviceCardVM { DeviceName = "设备2", Temperature = 37.9f, IsOnline = true });
-            DeviceData.Add(new DeviceCardVM { DeviceName = "设备3", Temperature = 33.1f, IsOnline = false });
-            DeviceData.Add(new DeviceCardVM { DeviceName = "设备4", Temperature = 31.6f, IsOnline = true });
-            DeviceData.Add(new DeviceCardVM { DeviceName = "设备1", Temperature = 35.6f, IsOnline = false });
-            DeviceData.Add(new DeviceCardVM { DeviceName = "设备2", Temperature = 37.9f, IsOnline = true });
-            DeviceData.Add(new DeviceCardVM { DeviceName = "设备3", Temperature = 33.1f, IsOnline = false });
-            DeviceData.Add(new DeviceCardVM { DeviceName = "设备4", Temperature = 31.6f, IsOnline = true });
-        }
+        //public TemperatureMonitorUCVM()
+        //{
+        //    DeviceData.Add(new DeviceCardVM { DeviceName = "设备1", Temperature = 35.6f, IsOnline = true }); 
+        //    DeviceData.Add(new DeviceCardVM { DeviceName = "设备2", Temperature = 37.9f, IsOnline = true });
+        //    DeviceData.Add(new DeviceCardVM { DeviceName = "设备3", Temperature = 33.1f, IsOnline = false });
+        //    DeviceData.Add(new DeviceCardVM { DeviceName = "设备4", Temperature = 31.6f, IsOnline = true });
+        //    DeviceData.Add(new DeviceCardVM { DeviceName = "设备1", Temperature = 35.6f, IsOnline = false });
+        //    DeviceData.Add(new DeviceCardVM { DeviceName = "设备2", Temperature = 37.9f, IsOnline = true });
+        //    DeviceData.Add(new DeviceCardVM { DeviceName = "设备3", Temperature = 33.1f, IsOnline = false });
+        //    DeviceData.Add(new DeviceCardVM { DeviceName = "设备4", Temperature = 31.6f, IsOnline = true });
+        //}
     }
 }

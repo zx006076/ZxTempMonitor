@@ -11,6 +11,10 @@
         <btbc:BoolToBrushConverter x:Key="BoolToBrushConverter"/>
     </UserControl.Resources>
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="4*"></RowDefinition>
+            <RowDefinition Height="0.5*"></RowDefinition>
+        </Grid.RowDefinitions>
         <ScrollViewer VerticalScrollBarVisibility="Hidden" Background="CornflowerBlue">
             <ItemsControl ItemsSource="{Binding DeviceData}" Padding="10">
                 <ItemsControl.ItemsPanel>
@@ -56,5 +60,10 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Background="GreenYellow">
+            <Button Content="刷新设备列表" FontSize="15" Height="40" Width="100" Margin="10,0,0,0"
+                    FontWeight="Bold" Command="{Binding ReloadDeviceListCommand}"></Button>
+        </StackPanel>
     </Grid>
 </UserControl>

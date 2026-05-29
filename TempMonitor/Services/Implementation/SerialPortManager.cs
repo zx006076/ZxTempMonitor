@@ -41,8 +41,8 @@ namespace TempMonitor.Services.Implementation
                     Parity = _configuration.GetValue<Parity>("SerialPorts:Parity", Parity.None),
                     DataBits = _configuration.GetValue<int>("SerialPorts:DataBits", 8),
                     StopBits = _configuration.GetValue<StopBits>("SerialPorts:StopBits", StopBits.One),
-                    ReadTimeout = _configuration.GetValue<int>("SerialPorts:ReadTimeout", 500),
-                    WriteTimeout = _configuration.GetValue<int>("SerialPorts:WriteTimeout", 500)
+                    ReadTimeout = _configuration.GetValue<int>("SerialPorts:ReadTimeout", 1000),
+                    WriteTimeout = _configuration.GetValue<int>("SerialPorts:WriteTimeout", 1000)
                 };
                 _serialPort.Open();
 

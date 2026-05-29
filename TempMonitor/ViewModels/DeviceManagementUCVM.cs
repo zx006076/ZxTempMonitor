@@ -255,5 +255,6 @@ namespace TempMonitor.ViewModels
                 Devices.Add(device);
             }
         }
+
     }
 }

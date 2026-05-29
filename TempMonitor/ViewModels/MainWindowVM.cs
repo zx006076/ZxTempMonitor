@@ -62,6 +62,10 @@ namespace TempMonitor.ViewModels
             {
                 return;
             }
+            if (CurrentViewModel is IDisposable disposable)
+            {
+                disposable.Dispose();
+            }
             CurrentViewModel = (ViewModelBase)_serviceProvider.GetRequiredService(value.ViewModelType);
         }
     }  
