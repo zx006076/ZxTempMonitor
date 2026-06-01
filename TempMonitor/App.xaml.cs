@@ -44,10 +44,12 @@ namespace TempMonitor
             Services = serviceCollection.BuildServiceProvider();
 
             var deviceService = Services.GetRequiredService<DeviceService>();
+            var historyService = Services.GetRequiredService<TemperatureHistoryService>();
 
             await deviceService.InitializeAsync();
 
-            deviceService.Start();
+            await deviceService.StartAsync();
+            await historyService.StartAsync();
 
             var mainWindow = Services.GetRequiredService<MainWindow>();
             mainWindow.Show();
@@ -73,6 +75,7 @@ namespace TempMonitor
             services.AddSingleton<IModbusService, ModbusRtuService>();
             services.AddSingleton<SerialPortManager>();
             services.AddSingleton<DeviceService>();
+            services.AddSingleton<TemperatureHistoryService>();
 
             services.AddTransient<MainWindow>();
             services.AddTransient<MainWindowVM>();
@@ -89,14 +92,15 @@ namespace TempMonitor
             {
                 try
                 {
-                    var deviceService =
-                        Services.GetRequiredService<DeviceService>();
+                    var deviceService = Services.GetRequiredService<DeviceService>();
+                    var historyService = Services.GetRequiredService<TemperatureHistoryService>();
 
                     await deviceService.StopAsync();
+                    await historyService.StopAsync();
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "停止 DeviceService 失败");
+                    Log.Error(ex, "停止后台服务失败");
                 }
 
                 disposable.Dispose();

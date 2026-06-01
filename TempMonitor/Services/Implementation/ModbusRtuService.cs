@@ -147,6 +147,8 @@ namespace TempMonitor.Services.Implementation
             _disposed = true;
 
             DisconnectInternal();
+
+            _semaphore.Dispose();
         }
 
         public async Task<float> ReadFloatAsync(byte slaveId, ushort startAddress, CancellationToken cancellationToken = default)

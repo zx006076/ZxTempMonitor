@@ -15,8 +15,8 @@
             <RowDefinition Height="4*"></RowDefinition>
             <RowDefinition Height="0.5*"></RowDefinition>
         </Grid.RowDefinitions>
-        <ScrollViewer VerticalScrollBarVisibility="Hidden" Background="CornflowerBlue">
-            <ItemsControl ItemsSource="{Binding DeviceData}" Padding="10">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden" Background="MediumBlue">
+            <ItemsControl ItemsSource="{Binding DeviceData}" Padding="5">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <UniformGrid Columns="3"></UniformGrid>
@@ -24,8 +24,8 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border BorderThickness="0,5" BorderBrush="MediumBlue" Margin="5"
-                                Background="WhiteSmoke" CornerRadius="2" Height="150">
+                        <Border BorderThickness="0,5" BorderBrush="DeepSkyBlue" Margin="5"
+                                Background="WhiteSmoke" CornerRadius="5" Height="150">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="50"></RowDefinition>
@@ -48,12 +48,21 @@
                                             Background="{Binding IsOnline,Converter={StaticResource BoolToBrushConverter}}"></Border>
                                 </StackPanel>
 
-                                <TextBlock Grid.Row="1" Text="实时温度" FontSize="20" FontWeight="Bold"
+                                <StackPanel Grid.Row="1">
+                                    <TextBlock Text="实时温度" FontSize="15" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Foreground="RoyalBlue"></TextBlock>
+                                           Foreground="Green"></TextBlock>
 
-                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Temperature}" FontSize="40" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Green"></TextBlock>
+                                    <TextBlock Text="{Binding Temperature}" FontSize="40" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="RoyalBlue"></TextBlock>
+                                </StackPanel>
+
+                                <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center">
+                                    <TextBlock Text="数据最后更新时间" FontSize="15" Foreground="Blue"></TextBlock>
+                                    <TextBlock Text="{Binding LastUpdateTime,StringFormat={}{0:MM-dd HH:mm:ss}}" FontSize="15"
+                                               Foreground="OrangeRed"></TextBlock>
+                                    
+                                </StackPanel>
                             </Grid>
                         </Border>
                     </DataTemplate>
@@ -61,7 +70,7 @@
             </ItemsControl>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Background="GreenYellow">
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Background="DeepPink">
             <Button Content="刷新设备列表" FontSize="15" Height="40" Width="100" Margin="10,0,0,0"
                     FontWeight="Bold" Command="{Binding ReloadDeviceListCommand}"></Button>
         </StackPanel>

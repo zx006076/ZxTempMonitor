@@ -89,7 +89,20 @@ namespace TempMonitor.Services.Interface
         /// <param name="start">开始时间</param>
         /// <param name="end">结束时间</param>
         /// <returns></returns>
-        Task<List<TemperatureRecord>> GetRecordsAsync(int deviceId, DateTime start, DateTime end, CancellationToken cancellationToken = default);
+        Task<List<TemperatureRecord>> GetRecordsByTimeRangeAsync(int deviceId, DateTime start, DateTime end, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 添加一条温度记录
+        /// </summary>
+        /// <param name="record">温度记录实体</param>
+        /// <returns></returns>
+        Task AddRecordAsync(TemperatureRecord record, CancellationToken cancellationToken = default);
+        /// <summary>
+        /// 添加多条温度记录
+        /// </summary>
+        /// <param name="records">温度记录列表</param>
+        /// <returns></returns>
+        Task AddRecordsAsync(List<TemperatureRecord> records, CancellationToken cancellationToken = default);
+
 
     }
 }

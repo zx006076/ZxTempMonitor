@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using TempMonitor.Data.Entities;
 using TempMonitor.Data.Entities.Enums;
@@ -12,7 +13,7 @@ using TempMonitor.Services.Runtime;
 
 namespace TempMonitor.Services.Implementation
 {
-    public class DeviceService : IDisposable
+    public class DeviceService
     {
         private readonly List<DeviceRuntime> _devices = new();
         public IReadOnlyList<DeviceRuntime> Devices => _devices;
@@ -23,7 +24,8 @@ namespace TempMonitor.Services.Implementation
         private readonly ILogger<DeviceService> _logger;
         private readonly IRepository _repository;
         private readonly IModbusService _modbusService;
-        public DeviceService(ILogger<DeviceService> logger,IRepository repository, IModbusService modbusRtuService)
+        private readonly TemperatureHistoryService _historyService;
+        public DeviceService(ILogger<DeviceService> logger, IRepository repository, IModbusService modbusRtuService)
         {
             _logger = logger;
             _repository = repository;
@@ -47,20 +49,22 @@ namespace TempMonitor.Services.Implementation
                 });
             }
         }
-        public async Task Start()
+        public async Task StartAsync()
         {
             if (_cts != null)
             {
                 return;
             }
 
+            var firstDevice = _devices.FirstOrDefault();
+
             _cts = new CancellationTokenSource();
 
-            var firstDevice = _devices.FirstOrDefault();
             if (firstDevice is null)
             {
                 return;
             }
+            _cts = new CancellationTokenSource();
 
             await _modbusService.ConnectAsync(firstDevice.PortName);
 
@@ -73,19 +77,24 @@ namespace TempMonitor.Services.Implementation
                 return;
             }
 
-            _cts.Cancel();
-
-            if (_workerTask != null)
+            try
             {
-                await _workerTask;
+                _cts.Cancel();
+
+                if (_workerTask != null)
+                {
+                    await _workerTask;
+                }
+
+                await _modbusService.DisconnectAsync();
+            }
+            finally 
+            {
+                _cts.Dispose();
+                _cts = null;
+                _workerTask = null;
             }
 
-            await _modbusService.DisconnectAsync();
-
-            _cts.Dispose();
-
-            _cts = null;
-            _workerTask = null;
         }
         public async Task ReloadAsync()
         {
@@ -93,7 +102,7 @@ namespace TempMonitor.Services.Implementation
 
             await InitializeAsync();
 
-            await Start();
+            await StartAsync();
         }
         private async Task WorkerLoop(CancellationToken token)
         {
@@ -119,6 +128,7 @@ namespace TempMonitor.Services.Implementation
                             device.Temperature = value;
                             device.IsOnline = true;
                             device.LastUpdateTime = DateTime.Now;
+
                         }                     
                     }
                     catch (OperationCanceledException)
@@ -134,34 +144,13 @@ namespace TempMonitor.Services.Implementation
                 }
                 try
                 {
-                    await Task.Delay(500, token);
+                    await Task.Delay(1000, token);
                 }
                 catch (OperationCanceledException)
                 {
                     break;
                 }
             }
-        }
-        private bool _disposed;
-        public void Dispose()
-        {
-            if (_disposed)
-            {
-                return;
-            }
-
-            _disposed = true;
-
-            try
-            {
-                StopAsync().GetAwaiter().GetResult();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "停止 DeviceService 失败");
-            }
-
-            _cts?.Dispose();
         }
     }
 }

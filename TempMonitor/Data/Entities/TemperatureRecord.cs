@@ -20,7 +20,7 @@ namespace TempMonitor.Data.Entities
         /// <summary>
         /// 温度值
         /// </summary>
-        public double Temperature { get; set; }
+        public float Temperature { get; set; }
         /// <summary>
         /// 时间戳
         /// </summary>

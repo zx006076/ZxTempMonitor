@@ -19,5 +19,8 @@ namespace TempMonitor.ViewModels
 
         [ObservableProperty]
         private bool isOnline;
+
+        [ObservableProperty]
+        private DateTime lastUpdateTime;
     }
 }

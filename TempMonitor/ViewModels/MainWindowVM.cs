@@ -32,12 +32,17 @@ namespace TempMonitor.ViewModels
         [ObservableProperty]
         private DateTime currentTime = DateTime.Now;
 
+        [ObservableProperty]
+        private string onlineDevicesCount = string.Empty;
+
         private readonly DispatcherTimer _timer;
 
         private readonly IServiceProvider _serviceProvider;
-        public MainWindowVM(IServiceProvider serviceProvider)
+        private readonly DeviceService _deviceService;
+        public MainWindowVM(IServiceProvider serviceProvider,DeviceService deviceService)
         {
             _serviceProvider = serviceProvider;
+            _deviceService = deviceService;
 
             SelectedMenu = Menus.First();
 
@@ -54,6 +59,8 @@ namespace TempMonitor.ViewModels
         private void Timer_Tick(object? sender, EventArgs e)
         {
             CurrentTime = DateTime.Now;
+
+            OnlineDevicesCount = _deviceService.Devices.Count(d=>d.IsOnline) + "/" + _deviceService.Devices.Count;
         }
 
         partial void OnSelectedMenuChanged(NavigationItem? value)

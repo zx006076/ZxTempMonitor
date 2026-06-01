@@ -45,6 +45,8 @@
                 <Border Background="GhostWhite"  Grid.Column="1">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="在线设备 :" FontSize="20" VerticalAlignment="Center" Margin="10,0,20,0"></TextBlock>
+                        <TextBlock Text="{Binding OnlineDevicesCount}" FontSize="30" VerticalAlignment="Center"
+                                   FontWeight="Bold" Foreground="DeepPink"></TextBlock>
                     </StackPanel>
                 </Border>
 

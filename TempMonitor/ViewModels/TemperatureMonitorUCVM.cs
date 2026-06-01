@@ -11,6 +11,7 @@ using TempMonitor.Data.Entities;
 using TempMonitor.Helpers;
 using TempMonitor.Services.Implementation;
 using TempMonitor.Services.Runtime;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace TempMonitor.ViewModels
 {
@@ -20,7 +21,6 @@ namespace TempMonitor.ViewModels
         public ObservableCollection<DeviceCardVM> DeviceData { get; } = [];
 
         private readonly DeviceService _deviceService;
-
         public TemperatureMonitorUCVM(DeviceService deviceService)
         {
             _deviceService = deviceService;
@@ -57,10 +57,11 @@ namespace TempMonitor.ViewModels
                 }
 
                 vm.Temperature = runtime.Temperature;
-
                 vm.IsOnline = runtime.IsOnline;
+                vm.LastUpdateTime = runtime.LastUpdateTime;
             }
         }
+
         [RelayCommand]
         public async Task ReloadDeviceListAsync() 
         {

@@ -96,7 +96,7 @@ namespace TempMonitor.Migrations
                     b.Property<int>("DeviceId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<double>("Temperature")
+                    b.Property<float>("Temperature")
                         .HasColumnType("REAL");
 
                     b.Property<DateTime>("Timestamp")

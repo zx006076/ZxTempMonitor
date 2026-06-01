@@ -141,13 +141,27 @@ namespace TempMonitor.Services.Implementation
                 .Take(count)
                 .ToListAsync(cancellationToken);
         }
-        public async Task<List<TemperatureRecord>> GetRecordsAsync(int deviceId, DateTime start, DateTime end, CancellationToken cancellationToken = default)
+        public async Task<List<TemperatureRecord>> GetRecordsByTimeRangeAsync(int deviceId, DateTime start, DateTime end, CancellationToken cancellationToken = default)
         {
             using var dbContext = _dbContextFactory.CreateDbContext();
             return await dbContext.TemperatureRecords
                 .AsNoTracking()
                 .Where(r => r.DeviceId == deviceId && r.Timestamp >= start && r.Timestamp <= end)
                 .ToListAsync(cancellationToken);
+        }
+        public async Task AddRecordAsync(TemperatureRecord record, CancellationToken cancellationToken = default) 
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            await dbContext.TemperatureRecords.AddAsync(record,cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        public async Task AddRecordsAsync(List<TemperatureRecord> records, CancellationToken cancellationToken = default)
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+          
+            await dbContext.TemperatureRecords.AddRangeAsync(records, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
         }
     }
 }
