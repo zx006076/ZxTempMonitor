@@ -21,15 +21,18 @@ namespace TempMonitor.Services.Implementation
         private CancellationTokenSource? _cts;
         private Task? _workerTask;
 
+
         private readonly ILogger<DeviceService> _logger;
         private readonly IRepository _repository;
         private readonly IModbusService _modbusService;
         private readonly TemperatureHistoryService _historyService;
-        public DeviceService(ILogger<DeviceService> logger, IRepository repository, IModbusService modbusRtuService)
+        public DeviceService(ILogger<DeviceService> logger, IRepository repository, 
+            IModbusService modbusRtuService,TemperatureHistoryService historyService)
         {
             _logger = logger;
             _repository = repository;
             _modbusService = modbusRtuService;
+            _historyService = historyService;
         }
         public async Task InitializeAsync()
         {
@@ -37,15 +40,22 @@ namespace TempMonitor.Services.Implementation
 
             var devices = await _repository.GetDevicesAsync();
 
+
             foreach (var device in devices)
             {
+                var tempPoint = device.ModbusPoints.FirstOrDefault(
+                    p => p.RegisterType == ModbusRegisterType.HoldingRegister
+                    && p.DataType == ModbusDataType.Float);
+
                 _devices.Add(new DeviceRuntime
                 {
                     DeviceId = device.Id,
                     DeviceName = device.DeviceName,
                     PortName = device.PortName,
                     SlaveId = device.SlaveId,
-                    Points = device.ModbusPoints.ToList()
+                    Points = device.ModbusPoints.ToList(),
+
+                    TemperatureUnit = tempPoint?.Unit ?? ""
                 });
             }
         }
@@ -58,12 +68,11 @@ namespace TempMonitor.Services.Implementation
 
             var firstDevice = _devices.FirstOrDefault();
 
-            _cts = new CancellationTokenSource();
-
             if (firstDevice is null)
             {
                 return;
             }
+
             _cts = new CancellationTokenSource();
 
             await _modbusService.ConnectAsync(firstDevice.PortName);
@@ -118,17 +127,21 @@ namespace TempMonitor.Services.Implementation
                                 p => p.RegisterType == ModbusRegisterType.HoldingRegister
                                 && p.DataType == ModbusDataType.Float);
 
-                        if(point != null) 
+                        if (point != null)
                         {
                             float value = await _modbusService.ReadFloatAsync(
                                 device.SlaveId,
                                 point.Address,
                                 token);
 
+                            var now = DateTime.Now;
+
                             device.Temperature = value;
                             device.IsOnline = true;
-                            device.LastUpdateTime = DateTime.Now;
+                            device.LastUpdateTime = now;
 
+                            await CheckHistoryRecordAsync(device, token);
+                            await CheckSnapshotAsync(device, now, token);
                         }                     
                     }
                     catch (OperationCanceledException)
@@ -151,6 +164,50 @@ namespace TempMonitor.Services.Implementation
                     break;
                 }
             }
+        }
+        private async Task CheckHistoryRecordAsync(DeviceRuntime runtime, CancellationToken token)
+        {
+            if (runtime.LastChangeRecordTemperature is null)
+            {
+                runtime.LastChangeRecordTemperature = runtime.Temperature;
+                return;
+            }
+
+            if (Math.Abs(runtime.Temperature - runtime.LastChangeRecordTemperature.Value) < 0.5f)
+            {
+                return;
+            }
+
+            await _historyService.SaveRecordAsync(
+                runtime.DeviceId,
+                runtime.Temperature,
+                token);
+
+            runtime.LastChangeRecordTemperature = runtime.Temperature;
+        }
+        private async Task CheckSnapshotAsync(DeviceRuntime runtime, DateTime now, CancellationToken token)
+        {
+            if (runtime.LastSnapshotTime is null)
+            {
+                await _historyService.SaveRecordAsync(
+                    runtime.DeviceId,
+                    runtime.Temperature,
+                    token);
+                runtime.LastSnapshotTime = now;
+                return;
+            }
+
+            if (now - runtime.LastSnapshotTime < TimeSpan.FromSeconds(30))
+            {
+                return;
+            }
+
+            await _historyService.SaveRecordAsync(
+                runtime.DeviceId,
+                runtime.Temperature,
+                token);
+
+            runtime.LastSnapshotTime = now;
         }
     }
 }

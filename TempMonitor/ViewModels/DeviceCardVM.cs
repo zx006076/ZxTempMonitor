@@ -18,6 +18,9 @@ namespace TempMonitor.ViewModels
         private float temperature;
 
         [ObservableProperty]
+        private string unit = "";
+
+        [ObservableProperty]
         private bool isOnline;
 
         [ObservableProperty]

@@ -44,12 +44,10 @@ namespace TempMonitor
             Services = serviceCollection.BuildServiceProvider();
 
             var deviceService = Services.GetRequiredService<DeviceService>();
-            var historyService = Services.GetRequiredService<TemperatureHistoryService>();
 
             await deviceService.InitializeAsync();
 
             await deviceService.StartAsync();
-            await historyService.StartAsync();
 
             var mainWindow = Services.GetRequiredService<MainWindow>();
             mainWindow.Show();
@@ -75,6 +73,7 @@ namespace TempMonitor
             services.AddSingleton<IModbusService, ModbusRtuService>();
             services.AddSingleton<SerialPortManager>();
             services.AddSingleton<DeviceService>();
+
             services.AddSingleton<TemperatureHistoryService>();
 
             services.AddTransient<MainWindow>();
@@ -93,10 +92,8 @@ namespace TempMonitor
                 try
                 {
                     var deviceService = Services.GetRequiredService<DeviceService>();
-                    var historyService = Services.GetRequiredService<TemperatureHistoryService>();
 
                     await deviceService.StopAsync();
-                    await historyService.StopAsync();
                 }
                 catch (Exception ex)
                 {

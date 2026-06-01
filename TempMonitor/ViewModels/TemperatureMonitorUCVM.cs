@@ -30,7 +30,8 @@ namespace TempMonitor.ViewModels
                 DeviceData.Add(new DeviceCardVM
                 {
                     DeviceId = device.DeviceId,
-                    DeviceName = device.DeviceName
+                    DeviceName = device.DeviceName,
+                    Unit = device.TemperatureUnit,
                 });
             }
 
@@ -74,7 +75,8 @@ namespace TempMonitor.ViewModels
                 DeviceData.Add(new DeviceCardVM
                 {
                     DeviceId = device.DeviceId,
-                    DeviceName = device.DeviceName
+                    DeviceName = device.DeviceName,
+                    Unit = device.TemperatureUnit,
                 });
             }
         }

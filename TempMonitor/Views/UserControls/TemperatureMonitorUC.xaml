@@ -53,8 +53,11 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Foreground="Green"></TextBlock>
 
-                                    <TextBlock Text="{Binding Temperature}" FontSize="40" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="RoyalBlue"></TextBlock>
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"  Foreground="RoyalBlue">
+                                        <Run Text="{Binding Temperature}" FontSize="35" FontWeight="Bold"></Run>
+                                        <Run Text=" " />
+                                        <Run Text="{Binding Unit}" FontSize="35" FontWeight="Bold"/>
+                                    </TextBlock>
                                 </StackPanel>
 
                                 <StackPanel Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center">
