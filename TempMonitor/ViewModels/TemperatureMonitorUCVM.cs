@@ -9,9 +9,8 @@ using System.Threading.Tasks;
 using System.Windows.Threading;
 using TempMonitor.Data.Entities;
 using TempMonitor.Helpers;
-using TempMonitor.Services.Implementation;
+using TempMonitor.Services;
 using TempMonitor.Services.Runtime;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace TempMonitor.ViewModels
 {

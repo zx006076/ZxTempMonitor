@@ -24,10 +24,10 @@ namespace TempMonitor.Data.Configurations
             builder.Property(x => x.DataType).IsRequired().HasConversion<int>();
             builder.Property(x => x.IsEnabled).IsRequired();
 
-            builder.HasOne(x=>x.Device)
-                .WithMany(d=>d.ModbusPoints)
+            builder.HasOne(x => x.Device)
+                .WithMany(d => d.ModbusPoints)
                 .HasForeignKey(x => x.DeviceId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(x => x.DeviceId);
             builder.HasIndex(x => new { x.DeviceId, x.Address }).IsUnique();

@@ -13,7 +13,7 @@ using System.Net;
 using System.Threading.Tasks;
 using System.Windows;
 using TempMonitor.Data;
-using TempMonitor.Services.Implementation;
+using TempMonitor.Services;
 using TempMonitor.Services.Interface;
 using TempMonitor.ViewModels;
 using TempMonitor.Views;
@@ -84,6 +84,9 @@ namespace TempMonitor
 
             services.AddTransient<DeviceManagementUC>();
             services.AddTransient<DeviceManagementUCVM>();
+
+            services.AddTransient<AlarmRecordUC>();
+            services.AddTransient<AlarmRecordUCVM>();
         }
         protected override async void OnExit(ExitEventArgs e)
         {

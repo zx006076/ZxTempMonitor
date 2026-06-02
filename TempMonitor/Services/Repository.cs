@@ -10,7 +10,7 @@ using TempMonitor.Data;
 using TempMonitor.Data.Entities;
 using TempMonitor.Services.Interface;
 
-namespace TempMonitor.Services.Implementation
+namespace TempMonitor.Services
 {
     public class Repository : IRepository
     {

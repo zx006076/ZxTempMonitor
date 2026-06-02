@@ -11,7 +11,7 @@ using TempMonitor.Data.Entities.Enums;
 using TempMonitor.Services.Interface;
 using TempMonitor.Services.Runtime;
 
-namespace TempMonitor.Services.Implementation
+namespace TempMonitor.Services
 {
     public class DeviceService
     {

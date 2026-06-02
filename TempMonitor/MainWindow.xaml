@@ -16,6 +16,10 @@
         <DataTemplate DataType="{x:Type vm:DeviceManagementUCVM}">
             <views:DeviceManagementUC/>
         </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:AlarmRecordUCVM}">
+            <views:AlarmRecordUC/>
+        </DataTemplate>
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
@@ -77,7 +81,10 @@
 
         <!--第三行 底部-->
         <Border Grid.Row="2" BorderThickness="0,2,0,0" BorderBrush="Black">
-            
+            <TextBlock Text="@👻Zx" HorizontalAlignment="Right" VerticalAlignment="Center"
+                       Margin="0,0,10,0" FontSize="15" FontWeight="Bold" Foreground="DarkRed">
+                
+            </TextBlock>
         </Border>
     </Grid>
 </Window>

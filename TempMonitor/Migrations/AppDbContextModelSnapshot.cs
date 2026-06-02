@@ -17,6 +17,33 @@ namespace TempMonitor.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.26");
 
+            modelBuilder.Entity("TempMonitor.Data.Entities.AlarmRecord", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("AlarmTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AlarmType")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DeviceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<float>("Temperature")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlarmTime");
+
+                    b.HasIndex("DeviceId", "AlarmType");
+
+                    b.ToTable("T_AlarmRecord", (string)null);
+                });
+
             modelBuilder.Entity("TempMonitor.Data.Entities.Device", b =>
                 {
                     b.Property<int>("Id")
@@ -111,12 +138,23 @@ namespace TempMonitor.Migrations
                     b.ToTable("T_TemperatureRecord", (string)null);
                 });
 
+            modelBuilder.Entity("TempMonitor.Data.Entities.AlarmRecord", b =>
+                {
+                    b.HasOne("TempMonitor.Data.Entities.Device", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+                });
+
             modelBuilder.Entity("TempMonitor.Data.Entities.ModbusPoint", b =>
                 {
                     b.HasOne("TempMonitor.Data.Entities.Device", "Device")
                         .WithMany("ModbusPoints")
                         .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Device");
@@ -127,7 +165,7 @@ namespace TempMonitor.Migrations
                     b.HasOne("TempMonitor.Data.Entities.Device", "Device")
                         .WithMany()
                         .HasForeignKey("DeviceId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Device");

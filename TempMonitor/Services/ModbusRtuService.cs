@@ -21,7 +21,7 @@ using TempMonitor.Data.Entities;
 using TempMonitor.Helpers;
 using TempMonitor.Services.Interface;
 
-namespace TempMonitor.Services.Implementation
+namespace TempMonitor.Services
 {
     public class ModbusRtuService : IModbusService, IDisposable
     {
@@ -189,8 +189,8 @@ namespace TempMonitor.Services.Implementation
             }
 
             ushort[] registers = [
-                (ushort)((bytes[0] << 8) | bytes[1]),
-                (ushort)((bytes[2] << 8) | bytes[3])];
+                (ushort)(bytes[0] << 8 | bytes[1]),
+                (ushort)(bytes[2] << 8 | bytes[3])];
 
             await WriteMultipleRegistersAsync(
                 slaveId,

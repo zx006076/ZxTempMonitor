@@ -25,7 +25,7 @@ namespace TempMonitor.Data.Configurations
             builder.HasOne<Device>(x => x.Device)
                 .WithMany()
                 .HasForeignKey(x => x.DeviceId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(x => new { x.DeviceId, x.Timestamp });
             builder.HasIndex(x => x.Timestamp);

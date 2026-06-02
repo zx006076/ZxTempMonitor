@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TempMonitor.Data.Entities;
 
-namespace TempMonitor.Services.Implementation
+namespace TempMonitor.Services
 {
     public class SerialPortManager : IDisposable
     {
@@ -37,12 +37,12 @@ namespace TempMonitor.Services.Implementation
                 _serialPort = new SerialPort
                 {
                     PortName = portName,
-                    BaudRate = _configuration.GetValue<int>("SerialPorts:BaudRate", 9600),
-                    Parity = _configuration.GetValue<Parity>("SerialPorts:Parity", Parity.None),
-                    DataBits = _configuration.GetValue<int>("SerialPorts:DataBits", 8),
-                    StopBits = _configuration.GetValue<StopBits>("SerialPorts:StopBits", StopBits.One),
-                    ReadTimeout = _configuration.GetValue<int>("SerialPorts:ReadTimeout", 1000),
-                    WriteTimeout = _configuration.GetValue<int>("SerialPorts:WriteTimeout", 1000)
+                    BaudRate = _configuration.GetValue("SerialPorts:BaudRate", 9600),
+                    Parity = _configuration.GetValue("SerialPorts:Parity", Parity.None),
+                    DataBits = _configuration.GetValue("SerialPorts:DataBits", 8),
+                    StopBits = _configuration.GetValue("SerialPorts:StopBits", StopBits.One),
+                    ReadTimeout = _configuration.GetValue("SerialPorts:ReadTimeout", 1000),
+                    WriteTimeout = _configuration.GetValue("SerialPorts:WriteTimeout", 1000)
                 };
                 _serialPort.Open();
 

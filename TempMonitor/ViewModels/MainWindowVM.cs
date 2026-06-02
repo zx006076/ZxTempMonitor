@@ -11,7 +11,7 @@ using System.Windows.Threading;
 using TempMonitor.Data.Entities;
 using TempMonitor.Helpers;
 using TempMonitor.Navigation;
-using TempMonitor.Services.Implementation;
+using TempMonitor.Services;
 using TempMonitor.Services.Interface;
 
 namespace TempMonitor.ViewModels
@@ -21,7 +21,8 @@ namespace TempMonitor.ViewModels
         public IReadOnlyList<NavigationItem> Menus { get; } =
         [
             new("👀 实时监控", typeof(TemperatureMonitorUCVM)),
-            new("🤖 设备管理", typeof(DeviceManagementUCVM))
+            new("🤖 设备管理", typeof(DeviceManagementUCVM)),
+            new("🚨 报警记录",typeof(AlarmRecordUCVM)),
         ];
         [ObservableProperty]
         private NavigationItem? selectedMenu;

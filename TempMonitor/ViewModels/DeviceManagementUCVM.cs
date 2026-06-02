@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -117,9 +118,20 @@ namespace TempMonitor.ViewModels
                 return;
             }
 
-            await _repository.DeleteDeviceAsync(device.Id);
+            try
+            {
+                await _repository.DeleteDeviceAsync(device.Id);
 
-            Devices.Remove(device);
+                Devices.Remove(device);
+            }
+            catch (DbUpdateException)
+            {
+                MessageBox.Show(
+                    "该设备下存在点位配置，请先删除所有点位后再删除设备。",
+                    "删除失败",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
         }
 
         private bool HasSelectedDevice() => SelectedDevice != null;
