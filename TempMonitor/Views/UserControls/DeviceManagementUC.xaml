@@ -9,8 +9,8 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="350"></ColumnDefinition>
-            <ColumnDefinition></ColumnDefinition>
+            <ColumnDefinition Width="auto"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="100"></RowDefinition>
@@ -21,15 +21,15 @@
             <TextBlock Text="管理选中的设备" FontSize="20" FontWeight="Bold" Margin="10,5,0,5"></TextBlock>
 
             <StackPanel Orientation="Horizontal">
-                <Button Content="新增设备" FontSize="15" FontWeight="Bold" Height="40" Width="80" Margin="10"
+                <Button Content="新增设备" FontSize="15" FontWeight="Bold" Height="40" Margin="10"
                         Command="{Binding AddDeviceCommand}">
                     
                 </Button>
-                <Button Content="编辑选中设备" FontSize="15" FontWeight="Bold" Height="40" Width="100" Margin="10"
+                <Button Content="编辑选中设备" FontSize="15" FontWeight="Bold" Height="40" Margin="10"
                         Command="{Binding EditDeviceCommand}">
 
                 </Button>
-                <Button Content="删除选中设备" FontSize="15" FontWeight="Bold" Height="40" Width="100" Margin="10"
+                <Button Content="删除选中设备" FontSize="15" FontWeight="Bold" Height="40" Margin="10"
                         Command="{Binding DeleteDeviceCommand}">
                     
                 </Button>
@@ -51,15 +51,15 @@
             <TextBlock Text="管理选中设备的点位" FontSize="20" FontWeight="Bold" Margin="10,5,0,5"></TextBlock>
 
             <StackPanel Orientation="Horizontal">
-                <Button Content="新增点位" FontSize="15" FontWeight="Bold" Height="40" Width="80" Margin="10"
+                <Button Content="新增点位" FontSize="15" FontWeight="Bold" Height="40" Margin="10"
                         Command="{Binding AddPointCommand}">
 
                 </Button>
-                <Button Content="编辑选中点位" FontSize="15" FontWeight="Bold" Height="40" Width="100" Margin="10"
+                <Button Content="编辑选中点位" FontSize="15" FontWeight="Bold" Height="40" Margin="10"
                         Command="{Binding EditPointCommand}">
 
                 </Button>
-                <Button Content="删除选中点位" FontSize="15" FontWeight="Bold" Height="40" Width="100" Margin="10"
+                <Button Content="删除选中点位" FontSize="15" FontWeight="Bold" Height="40" Margin="10"
                         Command="{Binding DeletePointCommand}">
 
                 </Button>

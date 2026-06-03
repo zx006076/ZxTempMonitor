@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using TempMonitor.ViewModels;
 
 namespace TempMonitor.Views.UserControls
 {
@@ -23,6 +24,14 @@ namespace TempMonitor.Views.UserControls
         public AlarmRecordUC()
         {
             InitializeComponent();
+        }
+
+        private async void UserControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is AlarmRecordUCVM vm)
+            {
+                await vm.LoadDeviceListAsync();
+            }
         }
     }
 }

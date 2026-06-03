@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TempMonitor.Data;
 using TempMonitor.Data.Entities;
+using TempMonitor.Data.Entities.Enums;
 using TempMonitor.Services.Interface;
 
 namespace TempMonitor.Services
@@ -162,6 +163,32 @@ namespace TempMonitor.Services
           
             await dbContext.TemperatureRecords.AddRangeAsync(records, cancellationToken);
             await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+
+        public async Task<List<AlarmRecord>> GetAlarmRecordsAsync(int? deviceId, AlarmType? alarmType, DateTime startTime, DateTime endTime, CancellationToken cancellationToken = default) 
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            var query = dbContext.AlarmRecords
+                .AsNoTracking()
+                .Include(x=>x.Device)
+                .AsQueryable();
+
+            if (deviceId.HasValue)
+            {
+                query = query.Where(x => x.DeviceId == deviceId.Value);
+            }
+            if (alarmType.HasValue)
+            {
+                query = query.Where(x => x.AlarmType == alarmType.Value);
+            }
+
+            query = query.Where(x => x.AlarmTime >= startTime && x.AlarmTime <= endTime);
+
+            return await query
+                .OrderByDescending(x => x.AlarmTime)
+                .ToListAsync(cancellationToken);
         }
     }
 }

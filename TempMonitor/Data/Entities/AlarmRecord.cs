@@ -7,7 +7,7 @@ using TempMonitor.Data.Entities.Enums;
 
 namespace TempMonitor.Data.Entities
 {
-    public class AlarmRecord 
+    public class AlarmRecord
     {
         public long Id { get; set; }
         /// <summary>

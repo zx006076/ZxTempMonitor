@@ -12,8 +12,8 @@
     </UserControl.Resources>
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="4*"></RowDefinition>
-            <RowDefinition Height="0.5*"></RowDefinition>
+            <RowDefinition Height="6*"></RowDefinition>
+            <RowDefinition Height="1*"></RowDefinition>
         </Grid.RowDefinitions>
         <ScrollViewer VerticalScrollBarVisibility="Hidden" Background="MediumBlue">
             <ItemsControl ItemsSource="{Binding DeviceData}" Padding="5">
@@ -25,19 +25,19 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border BorderThickness="0,5" BorderBrush="DeepSkyBlue" Margin="5"
-                                Background="WhiteSmoke" CornerRadius="5" Height="150">
+                                Background="WhiteSmoke" CornerRadius="5">
                             <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="50"></RowDefinition>
-                                    <RowDefinition></RowDefinition>
-                                </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition></ColumnDefinition>
                                     <ColumnDefinition></ColumnDefinition>
                                 </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="50"></RowDefinition>
+                                    <RowDefinition Height="*"></RowDefinition>
+                                </Grid.RowDefinitions>
 
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Background="OrangeRed" Width="10" Height="30" Margin="0,0,10,0"></Border>
+                                    <Border Background="OrangeRed" Width="10" Height="40" Margin="0,0,10,0"></Border>
                                     <TextBlock Text="{Binding DeviceName}" VerticalAlignment="Center" 
                                                FontSize="20" FontWeight="Bold"></TextBlock>
                                 </StackPanel>
@@ -74,8 +74,8 @@
         </ScrollViewer>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Background="DeepPink">
-            <Button Content="刷新设备列表" FontSize="15" Height="40" Width="100" Margin="10,0,0,0"
-                    FontWeight="Bold" Command="{Binding ReloadDeviceListCommand}"></Button>
+            <Button Content="刷新设备列表" FontSize="15" Height="40" Margin="10,0,0,0"
+                    Command="{Binding ReloadDeviceListCommand}"></Button>
         </StackPanel>
     </Grid>
 </UserControl>

@@ -140,8 +140,8 @@ namespace TempMonitor.Services
                             device.IsOnline = true;
                             device.LastUpdateTime = now;
 
-                            await CheckHistoryRecordAsync(device, token);
-                            await CheckSnapshotAsync(device, now, token);
+                            //await CheckHistoryRecordAsync(device, token);
+                            //await CheckSnapshotAsync(device, now, token);
                         }                     
                     }
                     catch (OperationCanceledException)

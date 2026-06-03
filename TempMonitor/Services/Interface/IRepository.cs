@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using TempMonitor.Data.Entities;
+using TempMonitor.Data.Entities.Enums;
 
 namespace TempMonitor.Services.Interface
 {
@@ -103,6 +104,14 @@ namespace TempMonitor.Services.Interface
         /// <returns></returns>
         Task AddRecordsAsync(List<TemperatureRecord> records, CancellationToken cancellationToken = default);
 
-
+        /// <summary>
+        /// 获取报警记录
+        /// </summary>
+        /// <param name="deviceId">设备Id(可选)</param>
+        /// <param name="alarmType">报警类型(可选)</param>
+        /// <param name="startTime">开始时间</param>
+        /// <param name="EndTime">结束时间</param>
+        /// <returns></returns>
+        Task<List<AlarmRecord>> GetAlarmRecordsAsync(int? deviceId, AlarmType? alarmType, DateTime startTime, DateTime EndTime, CancellationToken cancellationToken = default);
     }
 }
