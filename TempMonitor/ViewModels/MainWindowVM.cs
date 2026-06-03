@@ -21,8 +21,8 @@ namespace TempMonitor.ViewModels
         public IReadOnlyList<NavigationItem> Menus { get; } =
         [
             new("👀 实时监控", typeof(TemperatureMonitorUCVM)),
-            new("🤖 设备管理", typeof(DeviceManagementUCVM)),
             new("🚨 报警记录",typeof(AlarmRecordUCVM)),
+            new("🤖 设备管理", typeof(DeviceManagementUCVM)),
         ];
         [ObservableProperty]
         private NavigationItem? selectedMenu;

@@ -104,6 +104,13 @@ namespace TempMonitor.Services.Interface
         /// <returns></returns>
         Task AddRecordsAsync(List<TemperatureRecord> records, CancellationToken cancellationToken = default);
 
+
+        /// <summary>
+        /// 添加一条报警记录
+        /// </summary>
+        /// <param name="alarmRecord">报警记录实体</param>
+        /// <returns></returns>
+        Task AddAlarmRecordAsync(AlarmRecord alarmRecord, CancellationToken cancellationToken = default);
         /// <summary>
         /// 获取报警记录
         /// </summary>

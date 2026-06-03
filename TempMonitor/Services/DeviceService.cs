@@ -26,13 +26,16 @@ namespace TempMonitor.Services
         private readonly IRepository _repository;
         private readonly IModbusService _modbusService;
         private readonly TemperatureHistoryService _historyService;
+        private readonly AlarmService _alarmService;
         public DeviceService(ILogger<DeviceService> logger, IRepository repository, 
-            IModbusService modbusRtuService,TemperatureHistoryService historyService)
+            IModbusService modbusRtuService,TemperatureHistoryService historyService
+            , AlarmService alarmService)
         {
             _logger = logger;
             _repository = repository;
             _modbusService = modbusRtuService;
             _historyService = historyService;
+            _alarmService = alarmService;
         }
         public async Task InitializeAsync()
         {
@@ -140,8 +143,10 @@ namespace TempMonitor.Services
                             device.IsOnline = true;
                             device.LastUpdateTime = now;
 
-                            //await CheckHistoryRecordAsync(device, token);
-                            //await CheckSnapshotAsync(device, now, token);
+                            await _alarmService.CheckAlarmAsync(device, token);
+
+                            //await _historyService.CheckHistoryRecordAsync(device, token);
+                            //await _historyService.CheckSnapshotAsync(device, now, token);
                         }                     
                     }
                     catch (OperationCanceledException)
@@ -164,50 +169,6 @@ namespace TempMonitor.Services
                     break;
                 }
             }
-        }
-        private async Task CheckHistoryRecordAsync(DeviceRuntime runtime, CancellationToken token)
-        {
-            if (runtime.LastChangeRecordTemperature is null)
-            {
-                runtime.LastChangeRecordTemperature = runtime.Temperature;
-                return;
-            }
-
-            if (Math.Abs(runtime.Temperature - runtime.LastChangeRecordTemperature.Value) < 0.5f)
-            {
-                return;
-            }
-
-            await _historyService.SaveRecordAsync(
-                runtime.DeviceId,
-                runtime.Temperature,
-                token);
-
-            runtime.LastChangeRecordTemperature = runtime.Temperature;
-        }
-        private async Task CheckSnapshotAsync(DeviceRuntime runtime, DateTime now, CancellationToken token)
-        {
-            if (runtime.LastSnapshotTime is null)
-            {
-                await _historyService.SaveRecordAsync(
-                    runtime.DeviceId,
-                    runtime.Temperature,
-                    token);
-                runtime.LastSnapshotTime = now;
-                return;
-            }
-
-            if (now - runtime.LastSnapshotTime < TimeSpan.FromSeconds(30))
-            {
-                return;
-            }
-
-            await _historyService.SaveRecordAsync(
-                runtime.DeviceId,
-                runtime.Temperature,
-                token);
-
-            runtime.LastSnapshotTime = now;
         }
     }
 }

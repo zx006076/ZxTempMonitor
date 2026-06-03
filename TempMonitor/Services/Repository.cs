@@ -166,6 +166,13 @@ namespace TempMonitor.Services
         }
 
 
+        public async Task AddAlarmRecordAsync(AlarmRecord alarmRecord, CancellationToken cancellationToken = default) 
+        {
+            using var dbContext = _dbContextFactory.CreateDbContext();
+
+            await dbContext.AlarmRecords.AddAsync(alarmRecord, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
         public async Task<List<AlarmRecord>> GetAlarmRecordsAsync(int? deviceId, AlarmType? alarmType, DateTime startTime, DateTime endTime, CancellationToken cancellationToken = default) 
         {
             using var dbContext = _dbContextFactory.CreateDbContext();

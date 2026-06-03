@@ -74,6 +74,7 @@ namespace TempMonitor
             services.AddSingleton<SerialPortManager>();
             services.AddSingleton<DeviceService>();
 
+            services.AddSingleton<AlarmService>();
             services.AddSingleton<TemperatureHistoryService>();
 
             services.AddTransient<MainWindow>();

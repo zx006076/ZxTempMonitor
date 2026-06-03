@@ -95,7 +95,8 @@ namespace TempMonitor.ViewModels
                         AlarmType = record.AlarmType,
                         Temperature = record.Temperature,
                         AlarmTime = record.AlarmTime
-                    });
+                    }
+                );
             }
         }
         public async Task LoadDeviceListAsync()
