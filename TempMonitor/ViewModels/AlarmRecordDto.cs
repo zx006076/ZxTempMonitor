@@ -23,7 +23,13 @@ namespace TempMonitor.ViewModels
             }
         }
         public AlarmType AlarmType { get; set; }
-
+        public string TemperatureText 
+        {
+            get 
+            {
+                return $"{Temperature} °C";
+            }
+        }
         public float Temperature { get; set; }
 
         public DateTime AlarmTime { get; set; }

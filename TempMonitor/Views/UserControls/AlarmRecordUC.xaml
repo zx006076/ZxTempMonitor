@@ -14,7 +14,7 @@
             <RowDefinition Height="4*"></RowDefinition>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="1" Background="HotPink">
+        <Border Grid.Row="1" Background="MediumSlateBlue">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="50"/>
@@ -40,9 +40,10 @@
                             <ColumnDefinition Width="Auto"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Text="设备名" FontSize="15" FontWeight="Bold"
+                        <TextBlock Text="选择设备" FontSize="15" FontWeight="Bold"
                                    Margin="5" VerticalAlignment="Center"></TextBlock>
                         <ComboBox Grid.Column="1" FontSize="15"  VerticalAlignment="Center"
+                                  Margin="0,0,5,0"
                                   ItemsSource="{Binding Devices}"
                                   SelectedItem="{Binding SelectedDevice}"
                                   DisplayMemberPath="DeviceName"></ComboBox>
@@ -50,13 +51,14 @@
                         <TextBlock Text="报警类型" Grid.Column="2" FontSize="15" FontWeight="Bold"
                                    Margin="5" VerticalAlignment="Center"></TextBlock>
                         <ComboBox Grid.Column="3" FontSize="15" VerticalAlignment="Center"
+                                  Margin="0,0,5,0"
                                   ItemsSource="{Binding AlarmTypes}" 
                                   SelectedItem="{Binding SelectedAlarmType}"
                                   ></ComboBox>
 
                         <TextBlock Text="开始时间" Grid.Column="4" FontSize="15" FontWeight="Bold"
                                    Margin="5" VerticalAlignment="Center"></TextBlock>
-                        <hc:DateTimePicker Grid.Column="5" Height="20" 
+                        <hc:DateTimePicker Grid.Column="5" Height="20"
                                            SelectedDateTime="{Binding StartTime}"/>
 
 
@@ -65,8 +67,8 @@
                         <hc:DateTimePicker Grid.Column="7" Height="20"
                                            SelectedDateTime="{Binding EndTime}"/>
 
-                        <Button Grid.Column="8" Content="查询报警记录" Height="40" Margin="10,0,0,0"
-                                FontSize="15" FontWeight="Bold" Background="Cyan"
+                        <Button Grid.Column="8" Content="查询记录" Height="40" Margin="10,0,0,0"
+                                FontSize="15" FontWeight="Bold" Background="SpringGreen"
                                 Command="{Binding SearchCommand}"></Button>                            
                     </Grid>
                 </Border>
@@ -75,10 +77,10 @@
                 <DataGrid Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
                           ItemsSource="{Binding AlarmRecords}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="设备名" Binding="{Binding DeviceName}"/>
-                        <DataGridTextColumn Header="温度值" Binding="{Binding Temperature}"/>
-                        <DataGridTextColumn Header="报警类型" Binding="{Binding AlarmTypeText}"/>
-                        <DataGridTextColumn Header="报警时间" Binding="{Binding AlarmTime}"/>
+                        <DataGridTextColumn Header="设备名" Binding="{Binding DeviceName}" Width="150"/>
+                        <DataGridTextColumn Header="温度值" Binding="{Binding TemperatureText}" Width="100"/>
+                        <DataGridTextColumn Header="报警类型" Binding="{Binding AlarmTypeText}" Width="150"/>
+                        <DataGridTextColumn Header="报警时间" Binding="{Binding AlarmTime}" Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

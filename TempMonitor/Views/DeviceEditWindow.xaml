@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:TempMonitor.Views"
+        xmlns:hc="https://handyorg.github.io/handycontrol"
         mc:Ignorable="d"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
@@ -17,7 +18,9 @@
             
         </ComboBox>
         <TextBlock Text="从站Id:" FontSize="15"></TextBlock>
-        <TextBox Text="{Binding SlaveId, UpdateSourceTrigger=PropertyChanged}" Height="20"></TextBox>
+        <hc:NumericUpDown Height="20" Minimum="1" Maximum="247"
+                          Value ="{Binding SlaveId,UpdateSourceTrigger = PropertyChanged,ValidatesOnNotifyDataErrors=True}">
+        </hc:NumericUpDown>
 
         <Grid Margin="0,20,0,0">
             <Grid.ColumnDefinitions>

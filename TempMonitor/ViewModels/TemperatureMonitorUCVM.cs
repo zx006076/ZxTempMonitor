@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using HandyControl.Controls;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -59,6 +60,9 @@ namespace TempMonitor.ViewModels
                 vm.Temperature = runtime.Temperature;
                 vm.IsOnline = runtime.IsOnline;
                 vm.LastUpdateTime = runtime.LastUpdateTime;
+
+                vm.IsHighTemperatureAlarm = runtime.IsHighTemperatureAlarm;
+                vm.IsLowTemperatureAlarm = runtime.IsLowTemperatureAlarm;
             }
         }
 

@@ -37,24 +37,24 @@
                     <ColumnDefinition></ColumnDefinition>
                 </Grid.ColumnDefinitions>
 
-                <Border Background="DeepSkyBlue">
+                <Border Background="SpringGreen">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="当前时间 :" FontSize="20" VerticalAlignment="Center" Margin="10,0,5,0"></TextBlock>
+                        <TextBlock Text="当前时间 :" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,5,0"></TextBlock>
                         <TextBlock Text="{Binding CurrentTime,StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
-                               FontSize="20" FontWeight="Bold" Foreground="Blue" VerticalAlignment="Center">
+                               FontSize="20" FontWeight="Bold" Foreground="MediumSlateBlue" VerticalAlignment="Center">
                         </TextBlock>
                     </StackPanel>
                 </Border>
 
                 <Border Background="GhostWhite"  Grid.Column="1">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="在线设备 :" FontSize="20" VerticalAlignment="Center" Margin="10,0,20,0"></TextBlock>
+                        <TextBlock Text="在线设备 :" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,20,0"></TextBlock>
                         <TextBlock Text="{Binding OnlineDevicesCount}" FontSize="30" VerticalAlignment="Center"
-                                   FontWeight="Bold" Foreground="DeepPink"></TextBlock>
+                                   FontWeight="Bold" Foreground="MediumSeaGreen"></TextBlock>
                     </StackPanel>
                 </Border>
 
-                <Border Background="DeepSkyBlue"  Grid.Column="2">
+                <Border Background="MediumSlateBlue"  Grid.Column="2">
                     
                 </Border>
             </Grid>
@@ -63,27 +63,58 @@
         <!--第二行 内容区 导航菜单+展示区域-->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="150"></ColumnDefinition>
-                <ColumnDefinition></ColumnDefinition>
+                <ColumnDefinition Width="auto"></ColumnDefinition>
+                <ColumnDefinition Width="*"></ColumnDefinition>
             </Grid.ColumnDefinitions>
 
             <ListBox ItemsSource="{Binding Menus}"
                      SelectedItem="{Binding SelectedMenu}">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding Title}" FontSize="20"
+                                   FontWeight="Bold"/>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Height" Value="50"/>
+                        <Setter Property="Padding" Value="20,0"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd"
+                                        Background="Transparent"
+                                        BorderThickness="5,0,0,0"
+                                        BorderBrush="Transparent"
+                                        Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <!-- 悬停效果 -->
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#E8E8E8"/>
+                                        </Trigger>
+                                        <!-- 选中效果 -->
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#E3F0FF"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#0078D4"/>
+                                            <Setter Property="Foreground" Value="#0078D4"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
             </ListBox>
 
             <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}"></ContentControl>
         </Grid>
 
         <!--第三行 底部-->
-        <Border Grid.Row="2" BorderThickness="0,2,0,0" BorderBrush="Black">
+        <Border Grid.Row="2" BorderThickness="0,2,0,0" BorderBrush="Black" Background="GhostWhite">
             <TextBlock Text="@👻Zx" HorizontalAlignment="Right" VerticalAlignment="Center"
                        Margin="0,0,10,0" FontSize="15" FontWeight="Bold" Foreground="DarkRed">
-                
             </TextBlock>
         </Border>
     </Grid>

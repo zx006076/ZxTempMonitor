@@ -15,7 +15,7 @@
             <RowDefinition Height="6*"></RowDefinition>
             <RowDefinition Height="1*"></RowDefinition>
         </Grid.RowDefinitions>
-        <ScrollViewer VerticalScrollBarVisibility="Hidden" Background="MediumBlue">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Background="MediumSlateBlue">
             <ItemsControl ItemsSource="{Binding DeviceData}" Padding="5">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -24,8 +24,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border BorderThickness="0,5" BorderBrush="DeepSkyBlue" Margin="5"
-                                Background="WhiteSmoke" CornerRadius="5">
+                        <Border Margin="5" CornerRadius="5">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition></ColumnDefinition>
@@ -33,17 +32,17 @@
                                 </Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="50"></RowDefinition>
-                                    <RowDefinition Height="*"></RowDefinition>
+                                    <RowDefinition Height="130"></RowDefinition>
                                 </Grid.RowDefinitions>
 
                                 <StackPanel Orientation="Horizontal">
-                                    <Border Background="OrangeRed" Width="10" Height="40" Margin="0,0,10,0"></Border>
+                                    <Border Background="Black" Width="10" Height="40" Margin="0,0,10,0"></Border>
                                     <TextBlock Text="{Binding DeviceName}" VerticalAlignment="Center" 
                                                FontSize="20" FontWeight="Bold"></TextBlock>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <TextBlock Text="IsRunning" VerticalAlignment="Center"></TextBlock>
+                                    <TextBlock Text="在线状态" VerticalAlignment="Center"></TextBlock>
                                     <Border Width="10" Height="10" CornerRadius="5" Margin="10,0,10,0"
                                             Background="{Binding IsOnline,Converter={StaticResource BoolToBrushConverter}}"></Border>
                                 </StackPanel>
@@ -51,12 +50,42 @@
                                 <StackPanel Grid.Row="1">
                                     <TextBlock Text="实时温度" FontSize="15" FontWeight="Bold"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Foreground="Green"></TextBlock>
+                                           Foreground="DarkGreen"></TextBlock>
 
-                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"  Foreground="RoyalBlue">
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <Run Text="{Binding Temperature}" FontSize="35" FontWeight="Bold"></Run>
                                         <Run Text=" " />
                                         <Run Text="{Binding Unit}" FontSize="35" FontWeight="Bold"/>
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="MediumSeaGreen"></Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsHighTemperatureAlarm}" Value="True">
+                                                        <Setter Property="Foreground" Value="Red"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsLowTemperatureAlarm}" Value="True">
+                                                        <Setter Property="Foreground" Value="Blue"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="20" FontWeight="Bold"
+                                               Text="{Binding AlarmText}">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="MediumSeaGreen"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsHighTemperatureAlarm}" Value="True">
+                                                            <Setter Property="Foreground" Value="Red"/>
+                                                        </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsLowTemperatureAlarm}" Value="True">
+                                                        <Setter Property="Foreground" Value="Blue"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
                                     </TextBlock>
                                 </StackPanel>
 
@@ -67,13 +96,29 @@
                                     
                                 </StackPanel>
                             </Grid>
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderThickness" Value="0,5"/>
+                                    <Setter Property="BorderBrush" Value="SpringGreen"/>
+                                    <Setter Property="Background" Value="WhiteSmoke"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsHighTemperatureAlarm}" Value="True">
+                                            <Setter Property="BorderBrush" Value="Red"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsLowTemperatureAlarm}" Value="True">
+                                            <Setter Property="BorderBrush" Value="Blue"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Background="DeepPink">
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Background="Cyan">
             <Button Content="刷新设备列表" FontSize="15" Height="40" Margin="10,0,0,0"
                     Command="{Binding ReloadDeviceListCommand}"></Button>
         </StackPanel>

@@ -25,5 +25,30 @@ namespace TempMonitor.ViewModels
 
         [ObservableProperty]
         private DateTime lastUpdateTime;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(AlarmText))]
+        private bool isHighTemperatureAlarm;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(AlarmText))]
+        private bool isLowTemperatureAlarm;
+        public string AlarmText
+        {
+            get
+            {
+                if (IsHighTemperatureAlarm)
+                {
+                    return "高温报警";
+                }
+
+                if (IsLowTemperatureAlarm)
+                {
+                    return "低温报警";
+                }
+
+                return "温度正常";
+            }
+        }
     }
 }

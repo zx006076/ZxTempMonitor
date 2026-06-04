@@ -9,7 +9,7 @@
              d:DesignHeight="450" d:DesignWidth="800">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="auto"></ColumnDefinition>
+            <ColumnDefinition Width="400"></ColumnDefinition>
             <ColumnDefinition Width="*"></ColumnDefinition>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -17,7 +17,7 @@
             <RowDefinition></RowDefinition>
         </Grid.RowDefinitions>
 
-        <StackPanel Background="SteelBlue">
+        <StackPanel Background="DodgerBlue">
             <TextBlock Text="管理选中的设备" FontSize="20" FontWeight="Bold" Margin="10,5,0,5"></TextBlock>
 
             <StackPanel Orientation="Horizontal">
@@ -40,15 +40,18 @@
                   ItemsSource="{Binding Devices}"
                   SelectedItem="{Binding SelectedDevice}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="设备名" Binding="{Binding DeviceName}"/>
-                <DataGridTextColumn Header="COM口" Binding="{Binding PortName}"/>
-                <DataGridTextColumn Header="从站ID" Binding="{Binding SlaveId}"/>
+                <DataGridTextColumn Header="设备名" Binding="{Binding DeviceName}" Width="120"/>
+                <DataGridTextColumn Header="COM口" Binding="{Binding PortName}" Width="80"/>
+                <DataGridTextColumn Header="从站ID" Binding="{Binding SlaveId}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
 
-
-        <StackPanel Grid.Column="1" Background="PowderBlue">
-            <TextBlock Text="管理选中设备的点位" FontSize="20" FontWeight="Bold" Margin="10,5,0,5"></TextBlock>
+        <StackPanel Grid.Column="1" Background="Cyan">
+            <TextBlock FontSize="20" FontWeight="Bold" Margin="10,5,0,5">
+                <Run Text="管理设备["></Run>
+                <Run Text="{Binding SelectedDevice.DeviceName}" Foreground="OrangeRed"></Run>
+                <Run Text="]的点位"></Run>
+            </TextBlock>
 
             <StackPanel Orientation="Horizontal">
                 <Button Content="新增点位" FontSize="15" FontWeight="Bold" Height="40" Margin="10"
@@ -70,12 +73,12 @@
                   ItemsSource="{Binding Points}"
                   SelectedItem="{Binding SelectedPoint}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="点位名称" Binding="{Binding PointName}"/>
-                <DataGridTextColumn Header="PLC地址（0-based）" Binding="{Binding Address}"/>
-                <DataGridTextColumn Header="寄存器类型" Binding="{Binding RegisterType}"/>
-                <DataGridTextColumn Header="数据类型" Binding="{Binding DataType}"/>
-                <DataGridTextColumn Header="数据单位(可选)" Binding="{Binding Unit}"/>
-                <DataGridTextColumn Header="是否启用点位" Binding="{Binding IsEnabled}"/>
+                <DataGridTextColumn Header="点位名称" Binding="{Binding PointName}" Width="120"/>
+                <DataGridTextColumn Header="PLC地址" Binding="{Binding Address}" Width="80"/>
+                <DataGridTextColumn Header="寄存器类型" Binding="{Binding RegisterType}" Width="130"/>
+                <DataGridTextColumn Header="数据类型" Binding="{Binding DataType}" Width="100"/>
+                <DataGridTextColumn Header="数据单位" Binding="{Binding Unit}" Width="80"/>
+                <DataGridTextColumn Header="是否启用点位" Binding="{Binding IsEnabled}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
     </Grid>
