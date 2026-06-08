@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TempMonitor.Data.Entities.Enums;
+﻿using TempMonitor.Data.Entities.Enums;
 
 namespace TempMonitor.ViewModels
 {
@@ -19,6 +14,7 @@ namespace TempMonitor.ViewModels
                 {
                     AlarmType.HighTemperature => "高温报警",
                     AlarmType.LowTemperature => "低温报警",
+                    _ => "未知"
                 };
             }
         }

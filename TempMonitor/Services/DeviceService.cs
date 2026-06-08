@@ -1,12 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using NModbus;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using TempMonitor.Data.Entities;
 using TempMonitor.Data.Entities.Enums;
 using TempMonitor.Services.Interface;
 using TempMonitor.Services.Runtime;
@@ -57,6 +49,7 @@ namespace TempMonitor.Services
                     PortName = device.PortName,
                     SlaveId = device.SlaveId,
                     Points = device.ModbusPoints.ToList(),
+                    ConsecutiveFailures = 0,
 
                     TemperatureUnit = tempPoint?.Unit ?? ""
                 });
@@ -122,6 +115,14 @@ namespace TempMonitor.Services
             {
                 foreach (var device in _devices)
                 {
+                    if (!device.IsOnline && device.NextRetryTime.HasValue)
+                    {
+                        if (DateTime.Now < device.NextRetryTime)
+                        {
+                            continue;
+                        }
+                    }
+
                     try
                     {
                         var points = device.Points.Where(p => p.IsEnabled).ToList();
@@ -139,9 +140,27 @@ namespace TempMonitor.Services
 
                             var now = DateTime.Now;
 
-                            device.Temperature = value;
+                            bool recovered = !device.IsOnline && 
+                                device.LastFailureTime.HasValue;
+
+                            if (recovered)
+                            {
+                                var offlineDuration = now - device.LastFailureTime!.Value;
+
+                                _logger.LogInformation(
+                                    "设备恢复在线 SlaveId={SlaveId} Device={DeviceName} OfflineSeconds={OfflineSeconds}",
+                                    device.SlaveId,
+                                    device.DeviceName,
+                                    offlineDuration.TotalSeconds);
+
+                                device.LastFailureTime = null;
+                            }
+
                             device.IsOnline = true;
-                            device.LastUpdateTime = now;
+                            device.Temperature = value;
+                            device.ConsecutiveFailures = 0;
+                            device.LastSuccessTime = now;
+                            device.NextRetryTime = null;
 
                             await _alarmService.CheckAlarmAsync(device, token);
 
@@ -155,9 +174,28 @@ namespace TempMonitor.Services
                     }
                     catch (Exception ex)
                     {
-                        device.IsOnline = false;
+                        device.ConsecutiveFailures++;
 
-                        _logger.LogError(ex, "设备采集失败 Device={DeviceName}", device.DeviceName);
+                        var now = DateTime.Now;
+
+                        if (device.ConsecutiveFailures == 3)
+                        {
+                            device.IsOnline = false;
+                            device.LastFailureTime = now;
+
+                            device.IsHighTemperatureAlarm = false;
+                            device.IsLowTemperatureAlarm = false;
+
+                            _logger.LogWarning("设备采集失败 SlaveId={SlaveId} Device={DeviceName} Error={Error}",
+                                device.SlaveId,
+                                device.DeviceName,
+                                ex.Message);
+                        }
+
+                        if (device.ConsecutiveFailures >= 3)
+                        {
+                            device.NextRetryTime = now.AddSeconds(GetRetrySeconds(device.ConsecutiveFailures));
+                        }
                     }
                 }
                 try
@@ -169,6 +207,17 @@ namespace TempMonitor.Services
                     break;
                 }
             }
+        }
+
+        private static int GetRetrySeconds(int failures)
+        {
+            return failures switch
+            {
+                3 => 5,
+                4 => 10,
+                5 => 20,
+                _ => 30
+            };
         }
     }
 }

@@ -1,23 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
-using Microsoft.EntityFrameworkCore.Query.Internal;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
-using Microsoft.Win32;
+﻿using Microsoft.Extensions.Logging;
 using NModbus;
-using NModbus.Device;
 using NModbus.Serial;
-using Serilog.Core;
-using SQLitePCL;
-using System;
-using System.Collections.Generic;
 using System.IO;
-using System.IO.Ports;
-using System.Linq;
-using System.Security.Cryptography.Xml;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using TempMonitor.Data.Entities;
 using TempMonitor.Helpers;
 using TempMonitor.Services.Interface;
 
@@ -79,8 +63,8 @@ namespace TempMonitor.Services
 
                     master.Transport.ReadTimeout = _serialPortManager.Port.ReadTimeout;
                     master.Transport.WriteTimeout = _serialPortManager.Port.WriteTimeout;
-                    master.Transport.Retries = 2;
-                    master.Transport.WaitToRetryMilliseconds = 300;
+                    master.Transport.Retries = 0;
+                    master.Transport.WaitToRetryMilliseconds = 0;
 
                     _master = master;
                 }
@@ -276,13 +260,22 @@ namespace TempMonitor.Services
             }
             catch (TimeoutException ex)
             {
-                _logger.LogWarning(ex, "Modbus通信超时");
+                _logger.LogWarning("Modbus通信超时: {Message}", ex.Message);
 
                 throw;
             }
             catch (IOException ex)
             {
-                _logger.LogWarning(ex, "串口通信异常");
+                _logger.LogWarning("串口通信异常: {Message}", ex.Message);
+
+                throw;
+            }
+            catch (SlaveException ex)
+            {
+                _logger.LogWarning(
+                    "从站返回异常码 Function={FunctionCode} Code={ExceptionCode}",
+                    ex.FunctionCode,
+                    ex.SlaveExceptionCode);
 
                 throw;
             }

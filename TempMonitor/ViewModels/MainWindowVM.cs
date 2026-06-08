@@ -1,22 +1,13 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Controls;
 using System.Windows.Threading;
-using TempMonitor.Data.Entities;
 using TempMonitor.Helpers;
 using TempMonitor.Navigation;
 using TempMonitor.Services;
-using TempMonitor.Services.Interface;
 
 namespace TempMonitor.ViewModels
 {
-    public partial class MainWindowVM : ViewModelBase
+    public partial class MainWindowVM : ViewModelBase, IDisposable
     {
         public IReadOnlyList<NavigationItem> Menus { get; } =
         [
@@ -33,17 +24,12 @@ namespace TempMonitor.ViewModels
         [ObservableProperty]
         private DateTime currentTime = DateTime.Now;
 
-        [ObservableProperty]
-        private string onlineDevicesCount = string.Empty;
-
         private readonly DispatcherTimer _timer;
 
         private readonly IServiceProvider _serviceProvider;
-        private readonly DeviceService _deviceService;
         public MainWindowVM(IServiceProvider serviceProvider,DeviceService deviceService)
         {
             _serviceProvider = serviceProvider;
-            _deviceService = deviceService;
 
             SelectedMenu = Menus.First();
 
@@ -56,12 +42,9 @@ namespace TempMonitor.ViewModels
             _timer.Start();
         }
 
-
         private void Timer_Tick(object? sender, EventArgs e)
         {
             CurrentTime = DateTime.Now;
-
-            OnlineDevicesCount = _deviceService.Devices.Count(d=>d.IsOnline) + "/" + _deviceService.Devices.Count;
         }
 
         partial void OnSelectedMenuChanged(NavigationItem? value)
@@ -75,6 +58,16 @@ namespace TempMonitor.ViewModels
                 disposable.Dispose();
             }
             CurrentViewModel = (ViewModelBase)_serviceProvider.GetRequiredService(value.ViewModelType);
+        }
+        public void Dispose()
+        {
+            _timer.Stop();
+            _timer.Tick -= Timer_Tick;
+
+            if (CurrentViewModel is IDisposable disposable)
+            {
+                disposable.Dispose();
+            }
         }
     }  
 }

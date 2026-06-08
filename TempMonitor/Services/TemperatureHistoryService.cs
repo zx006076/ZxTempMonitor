@@ -1,9 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using TempMonitor.Data.Entities;
 using TempMonitor.Services.Interface;
 using TempMonitor.Services.Runtime;

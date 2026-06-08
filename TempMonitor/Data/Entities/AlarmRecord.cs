@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TempMonitor.Data.Entities.Enums;
+﻿using TempMonitor.Data.Entities.Enums;
 
 namespace TempMonitor.Data.Entities
 {

@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:TempMonitor.Views"
+        xmlns:hc="https://handyorg.github.io/handycontrol"
         mc:Ignorable="d"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
@@ -27,7 +28,10 @@
 
         <StackPanel Grid.Row="1" Margin="10,0,10,0">
             <TextBlock Text="PLC地址（0-based）" FontSize="15"></TextBlock>
-            <TextBox Text="{Binding Address}" Height="20"></TextBox>
+            <hc:NumericUpDown Height="20" Minimum="0" Maximum="65535"
+                              Value="{Binding Address,UpdateSourceTrigger = PropertyChanged,ValidatesOnNotifyDataErrors=True}">
+                
+            </hc:NumericUpDown>
         </StackPanel>
 
         <StackPanel Grid.Column="1" Margin="10,0,10,0">

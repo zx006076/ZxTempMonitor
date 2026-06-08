@@ -1,17 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using HandyControl.Controls;
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Threading;
-using TempMonitor.Data.Entities;
 using TempMonitor.Helpers;
 using TempMonitor.Services;
-using TempMonitor.Services.Runtime;
 
 namespace TempMonitor.ViewModels
 {
@@ -59,12 +51,17 @@ namespace TempMonitor.ViewModels
 
                 vm.Temperature = runtime.Temperature;
                 vm.IsOnline = runtime.IsOnline;
-                vm.LastUpdateTime = runtime.LastUpdateTime;
+                vm.LastSuccessTime = runtime.LastSuccessTime;
 
                 vm.IsHighTemperatureAlarm = runtime.IsHighTemperatureAlarm;
                 vm.IsLowTemperatureAlarm = runtime.IsLowTemperatureAlarm;
             }
+
+            OnlineDevicesCount = _deviceService.Devices.Count(d => d.IsOnline) + "/" + _deviceService.Devices.Count;
         }
+
+        [ObservableProperty]
+        private string onlineDevicesCount = string.Empty;
 
         [RelayCommand]
         public async Task ReloadDeviceListAsync() 
@@ -86,6 +83,7 @@ namespace TempMonitor.ViewModels
         public void Dispose()
         {
             _timer.Stop();
+            _timer.Tick -= Timer_Tick;
         }
 
         //public TemperatureMonitorUCVM()

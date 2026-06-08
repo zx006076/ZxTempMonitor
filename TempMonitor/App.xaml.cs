@@ -2,21 +2,13 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Logging.Configuration;
 using Serilog;
-using System;
-using System.Configuration;
-using System.Data;
 using System.IO;
-using System.Net;
-using System.Threading.Tasks;
 using System.Windows;
 using TempMonitor.Data;
 using TempMonitor.Services;
 using TempMonitor.Services.Interface;
 using TempMonitor.ViewModels;
-using TempMonitor.Views;
 using TempMonitor.Views.UserControls;
 
 namespace TempMonitor

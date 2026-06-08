@@ -1,9 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TempMonitor.ViewModels
 {
@@ -21,10 +16,11 @@ namespace TempMonitor.ViewModels
         private string unit = "";
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(AlarmText))]
         private bool isOnline;
 
         [ObservableProperty]
-        private DateTime lastUpdateTime;
+        private DateTime? lastSuccessTime;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(AlarmText))]
@@ -37,6 +33,11 @@ namespace TempMonitor.ViewModels
         {
             get
             {
+                if (!IsOnline) 
+                {
+                    return "设备离线";
+                }
+
                 if (IsHighTemperatureAlarm)
                 {
                     return "高温报警";
