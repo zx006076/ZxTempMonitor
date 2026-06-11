@@ -20,6 +20,10 @@
         <DataTemplate DataType="{x:Type vm:AlarmRecordUCVM}">
             <views:AlarmRecordUC/>
         </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:HistoryCurveUCVM}">
+            <views:HistoryCurveUC/>
+        </DataTemplate>
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>

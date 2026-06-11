@@ -6,6 +6,7 @@ using TempMonitor.Data.Entities;
 using TempMonitor.Data.Entities.Enums;
 using TempMonitor.Helpers;
 using TempMonitor.Services.Interface;
+using TempMonitor.ViewModels.DTOs;
 
 namespace TempMonitor.ViewModels
 {

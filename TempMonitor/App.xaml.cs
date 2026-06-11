@@ -80,6 +80,9 @@ namespace TempMonitor
 
             services.AddTransient<AlarmRecordUC>();
             services.AddTransient<AlarmRecordUCVM>();
+
+            services.AddTransient<HistoryCurveUC>();
+            services.AddTransient<HistoryCurveUCVM>();
         }
         protected override async void OnExit(ExitEventArgs e)
         {

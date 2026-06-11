@@ -64,7 +64,7 @@ namespace TempMonitor.ViewModels
         private string onlineDevicesCount = string.Empty;
 
         [RelayCommand]
-        public async Task ReloadDeviceListAsync() 
+        private async Task ReloadDeviceListAsync() 
         {
             await _deviceService.ReloadAsync();
 

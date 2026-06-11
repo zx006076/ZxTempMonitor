@@ -53,13 +53,16 @@ namespace TempMonitor.Services
 
                     var adapter = new SerialPortAdapter(_serialPortManager.Port);
 
-                    var streamLogger = _loggerFactory.CreateLogger<LoggingStreamResource>();
-
-                    var loggingAdapter = new LoggingStreamResource(adapter, streamLogger);
+                    //包装器让会让 TimeoutException 变成 发生在用户代码中的异常
+                    //Visual Studio 会认为用户代码中出现了 TimeoutException 于是中断调试提示异常
+                    //在调试时可以选择注释掉使用包装器的这几行代码
+                    //var streamLogger = _loggerFactory.CreateLogger<LoggingStreamResource>();
+                    //var loggingAdapter = new LoggingStreamResource(adapter, streamLogger);
 
                     var factory = new ModbusFactory();
 
-                    master = factory.CreateRtuMaster(loggingAdapter);
+                    //master = factory.CreateRtuMaster(loggingAdapter);
+                    master = factory.CreateRtuMaster(adapter);
 
                     master.Transport.ReadTimeout = _serialPortManager.Port.ReadTimeout;
                     master.Transport.WriteTimeout = _serialPortManager.Port.WriteTimeout;

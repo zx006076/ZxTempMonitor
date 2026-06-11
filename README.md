@@ -106,13 +106,14 @@ Update-Database
 
 ⚠️注意事项
 - 确保串口存在（可使用虚拟串口工具）
-- Debug 时 设备点位配置与从站不匹配 出现 System.TimeoutException 属于正常 Modbus 轮询超时
-- 使用Modbus Slave模拟从站设备 提供正确的对应设备点位配置的寄存器可避免报错
+- Debug时 使用LoggingStreamResource包装器 会抛出 TimeoutException .
+这是因为不使用包装器时 TimeoutException 异常始终在第三方库内部传播,Visual Studio 会认为这是外部代码,通常不会中断调试.使用包装器后 Visual Studio 会认为用户代码中出现了 TimeoutException,于是中断调试提示异常.我已经在代码中注释掉了使用包装器的几行代码,如果需要让日志记录原始报文,请手动解开注释.
 
 📌 后续计划
 - 温度历史曲线分析界面
 - 支持 Modbus TCP
 
 👻 免责声明
+
 本项目仅供个人学习技术与参考使用，不用于商业用途。
 

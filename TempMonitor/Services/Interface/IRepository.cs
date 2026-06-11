@@ -84,7 +84,7 @@ namespace TempMonitor.Services.Interface
         /// <param name="deviceId">设备id</param>
         /// <param name="start">开始时间</param>
         /// <param name="end">结束时间</param>
-        /// <returns></returns>
+        /// <returns>用于生成曲线的历史温度记录</returns>
         Task<List<TemperatureRecord>> GetRecordsByTimeRangeAsync(int deviceId, DateTime start, DateTime end, CancellationToken cancellationToken = default);
         /// <summary>
         /// 添加一条温度记录

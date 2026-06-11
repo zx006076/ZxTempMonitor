@@ -138,9 +138,11 @@ namespace TempMonitor.Services
         public async Task<List<TemperatureRecord>> GetRecordsByTimeRangeAsync(int deviceId, DateTime start, DateTime end, CancellationToken cancellationToken = default)
         {
             using var dbContext = _dbContextFactory.CreateDbContext();
+
             return await dbContext.TemperatureRecords
                 .AsNoTracking()
                 .Where(r => r.DeviceId == deviceId && r.Timestamp >= start && r.Timestamp <= end)
+                .OrderBy(r => r.Timestamp)
                 .ToListAsync(cancellationToken);
         }
         public async Task AddRecordAsync(TemperatureRecord record, CancellationToken cancellationToken = default) 

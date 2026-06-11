@@ -61,7 +61,7 @@ namespace TempMonitor.Helpers
             }
             catch (TimeoutException ex)
             {
-                _logger.LogDebug(
+                _logger.LogTrace(
                     ex,
                     "串口读取超时 Offset={Offset} Count={Count}",
                     offset,

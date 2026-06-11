@@ -1,6 +1,6 @@
 ﻿using TempMonitor.Data.Entities.Enums;
 
-namespace TempMonitor.ViewModels
+namespace TempMonitor.ViewModels.DTOs
 {
     public class AlarmRecordDto
     {

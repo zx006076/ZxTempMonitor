@@ -4,6 +4,7 @@ using System.Windows.Threading;
 using TempMonitor.Helpers;
 using TempMonitor.Navigation;
 using TempMonitor.Services;
+using TempMonitor.Views.UserControls;
 
 namespace TempMonitor.ViewModels
 {
@@ -14,6 +15,7 @@ namespace TempMonitor.ViewModels
             new("👀 实时监控", typeof(TemperatureMonitorUCVM)),
             new("🚨 报警记录",typeof(AlarmRecordUCVM)),
             new("🤖 设备管理", typeof(DeviceManagementUCVM)),
+            new("📈 历史曲线",typeof(HistoryCurveUCVM))
         ];
         [ObservableProperty]
         private NavigationItem? selectedMenu;

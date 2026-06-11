@@ -35,7 +35,7 @@ namespace TempMonitor.ViewModels
         private ModbusPoint? selectedPoint;
 
         [RelayCommand]
-        public async Task AddDeviceAsync() 
+        private async Task AddDeviceAsync() 
         {
             DeviceEditVM vm = new();
 
@@ -69,7 +69,7 @@ namespace TempMonitor.ViewModels
         }
 
         [RelayCommand(CanExecute = nameof(HasSelectedDevice))]
-        public async Task EditDeviceAsync() 
+        private async Task EditDeviceAsync() 
         {
             var device = SelectedDevice;
 
@@ -100,7 +100,7 @@ namespace TempMonitor.ViewModels
         }
 
         [RelayCommand(CanExecute = nameof(HasSelectedDevice))]
-        public async Task DeleteDeviceAsync()
+        private async Task DeleteDeviceAsync()
         {
             var device = SelectedDevice;
 
@@ -143,7 +143,7 @@ namespace TempMonitor.ViewModels
 
 
         [RelayCommand(CanExecute = nameof(HasSelectedDevice))]
-        public async Task AddPointAsync() 
+        private async Task AddPointAsync() 
         {
             PointEditVM vm = new();
 
@@ -177,7 +177,7 @@ namespace TempMonitor.ViewModels
         }
 
         [RelayCommand(CanExecute = nameof(HasSelectedDeviceAndPoint))]
-        public async Task EditPointAsync() 
+        private async Task EditPointAsync() 
         {
             var point = SelectedPoint;
 
@@ -215,7 +215,7 @@ namespace TempMonitor.ViewModels
         }
 
         [RelayCommand(CanExecute = nameof(HasSelectedDeviceAndPoint))]
-        public async Task DeletePointAsync() 
+        private async Task DeletePointAsync() 
         {
             var device = SelectedDevice;
             var point = SelectedPoint;
