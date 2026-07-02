@@ -16,16 +16,16 @@ namespace TempMonitor.Services
 
         private readonly ILogger<DeviceService> _logger;
         private readonly IRepository _repository;
-        private readonly IModbusService _modbusService;
+        private readonly ModbusRtuService _modbusRtuService;
         private readonly TemperatureHistoryService _historyService;
         private readonly AlarmService _alarmService;
-        public DeviceService(ILogger<DeviceService> logger, IRepository repository, 
-            IModbusService modbusRtuService,TemperatureHistoryService historyService
+        public DeviceService(ILogger<DeviceService> logger, IRepository repository,
+            ModbusRtuService modbusRtuService,TemperatureHistoryService historyService
             , AlarmService alarmService)
         {
             _logger = logger;
             _repository = repository;
-            _modbusService = modbusRtuService;
+            _modbusRtuService = modbusRtuService;
             _historyService = historyService;
             _alarmService = alarmService;
         }
@@ -71,7 +71,7 @@ namespace TempMonitor.Services
 
             _cts = new CancellationTokenSource();
 
-            await _modbusService.ConnectAsync(firstDevice.PortName);
+            await _modbusRtuService.ConnectAsync(firstDevice.PortName);
 
             _workerTask = Task.Run(() => WorkerLoop(_cts.Token));
         }
@@ -91,7 +91,7 @@ namespace TempMonitor.Services
                     await _workerTask;
                 }
 
-                await _modbusService.DisconnectAsync();
+                await _modbusRtuService.DisconnectAsync();
             }
             finally 
             {
@@ -133,7 +133,7 @@ namespace TempMonitor.Services
 
                         if (point != null)
                         {
-                            float value = await _modbusService.ReadFloatAsync(
+                            float value = await _modbusRtuService.ReadFloatAsync(
                                 device.SlaveId,
                                 point.Address,
                                 token);

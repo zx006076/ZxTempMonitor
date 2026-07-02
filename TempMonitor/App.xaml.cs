@@ -62,8 +62,13 @@ namespace TempMonitor
                 options.UseSqlite(GetConnectionString(configuration)));
 
             services.AddSingleton<IRepository, Repository>();
-            services.AddSingleton<IModbusService, ModbusRtuService>();
+
+            services.AddSingleton<ModbusRtuService>();
             services.AddSingleton<SerialPortManager>();
+
+            services.AddSingleton<ModbusTcpService>();
+            services.AddSingleton<TcpClientManager>();
+
             services.AddSingleton<DeviceService>();
 
             services.AddSingleton<AlarmService>();

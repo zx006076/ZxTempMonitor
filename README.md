@@ -110,7 +110,7 @@ Update-Database
 这是因为不使用包装器时 TimeoutException 异常始终在第三方库内部传播,Visual Studio 会认为这是外部代码,通常不会中断调试.使用包装器后 Visual Studio 会认为用户代码中出现了 TimeoutException,于是中断调试提示异常.我已经在代码中注释掉了使用包装器的几行代码,如果需要让日志记录原始报文,请手动解开注释.
 
 📌 后续计划
-- 温度历史曲线分析界面
+- 温度历史曲线分析界面 (完成)
 - 支持 Modbus TCP
 
 👻 免责声明

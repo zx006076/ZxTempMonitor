@@ -110,7 +110,7 @@ namespace TempMonitor.ViewModels
             double[] ys = historyPoints.Select(x => x.Temperature).ToArray();
 
             var scatter = PlotControl.Plot.Add.Scatter(xs, ys);
-            scatter.LineWidth = 3;
+            scatter.LineWidth = 2;
             scatter.MarkerSize = 6;
 
             PlotControl.Plot.Axes.AutoScale();
