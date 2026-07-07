@@ -15,7 +15,8 @@ namespace TempMonitor.ViewModels
             new("👀 实时监控", typeof(TemperatureMonitorUCVM)),
             new("🚨 报警记录",typeof(AlarmRecordUCVM)),
             new("🤖 设备管理", typeof(DeviceManagementUCVM)),
-            new("📈 历史曲线",typeof(HistoryCurveUCVM))
+            new("📈 历史曲线",typeof(HistoryCurveUCVM)),
+            new("TCP通信测试界面",typeof(TcpDebugUCVM)),
         ];
         [ObservableProperty]
         private NavigationItem? selectedMenu;

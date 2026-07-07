@@ -111,7 +111,7 @@ Update-Database
 
 📌 后续计划
 - 温度历史曲线分析界面 (完成)
-- 支持 Modbus TCP
+- 支持 Modbus TCP (添加了ModbusTcp服务,在TCP通信测试界面 测试ModbusTcp服务功能)
 
 👻 免责声明
 

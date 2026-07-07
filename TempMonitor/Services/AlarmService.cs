@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using System.Configuration;
 using TempMonitor.Data.Entities;
 using TempMonitor.Data.Entities.Enums;
 using TempMonitor.Services.Interface;

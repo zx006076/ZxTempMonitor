@@ -88,6 +88,9 @@ namespace TempMonitor
 
             services.AddTransient<HistoryCurveUC>();
             services.AddTransient<HistoryCurveUCVM>();
+
+            services.AddTransient<TcpDebugUC>();
+            services.AddTransient<TcpDebugUCVM>();
         }
         protected override async void OnExit(ExitEventArgs e)
         {
