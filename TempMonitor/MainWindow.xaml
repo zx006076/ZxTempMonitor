@@ -46,12 +46,7 @@
                 </Grid.ColumnDefinitions>
 
                 <Border Background="SpringGreen">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="当前时间 :" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,5,0"></TextBlock>
-                        <TextBlock Text="{Binding CurrentTime,StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
-                               FontSize="20" FontWeight="Bold" Foreground="MediumSlateBlue" VerticalAlignment="Center">
-                        </TextBlock>
-                    </StackPanel>
+                    
                 </Border>
 
                 <Border Background="GhostWhite"  Grid.Column="1">

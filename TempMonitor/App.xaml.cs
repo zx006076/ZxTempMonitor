@@ -6,6 +6,7 @@ using Serilog;
 using System.IO;
 using System.Windows;
 using TempMonitor.Data;
+using TempMonitor.Navigation;
 using TempMonitor.Services;
 using TempMonitor.Services.Interface;
 using TempMonitor.ViewModels;
@@ -63,6 +64,11 @@ namespace TempMonitor
 
             services.AddSingleton<IRepository, Repository>();
 
+
+            services.AddSingleton<MainWindow>();
+            services.AddSingleton<MainWindowVM>();
+            services.AddSingleton<NavigationService>();
+
             services.AddSingleton<ModbusRtuService>();
             services.AddSingleton<SerialPortManager>();
 
@@ -72,24 +78,17 @@ namespace TempMonitor
             services.AddSingleton<DeviceService>();
 
             services.AddSingleton<AlarmService>();
+
             services.AddSingleton<TemperatureHistoryService>();
 
-            services.AddTransient<MainWindow>();
-            services.AddTransient<MainWindowVM>();
-
-            services.AddTransient<TemperatureMonitorUC>();
             services.AddTransient<TemperatureMonitorUCVM>();
 
-            services.AddTransient<DeviceManagementUC>();
             services.AddTransient<DeviceManagementUCVM>();
 
-            services.AddTransient<AlarmRecordUC>();
             services.AddTransient<AlarmRecordUCVM>();
 
-            services.AddTransient<HistoryCurveUC>();
             services.AddTransient<HistoryCurveUCVM>();
 
-            services.AddTransient<TcpDebugUC>();
             services.AddTransient<TcpDebugUCVM>();
         }
         protected override async void OnExit(ExitEventArgs e)

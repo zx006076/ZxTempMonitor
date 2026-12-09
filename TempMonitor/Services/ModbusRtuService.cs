@@ -48,6 +48,7 @@ namespace TempMonitor.Services
 
                     var adapter = new SerialPortAdapter(_serialPortManager.Port);
 
+
                     //包装器让会让 TimeoutException 变成 发生在用户代码中的异常
                     //Visual Studio 会认为用户代码中出现了 TimeoutException 于是中断调试提示异常
                     //在调试时可以选择注释掉使用包装器的这几行代码
